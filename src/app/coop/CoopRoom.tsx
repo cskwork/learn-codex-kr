@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { COOP_CHALLENGES, matchesChallenge, type Challenge } from "@/lib/challenges";
 import { getDeviceId, getDisplayName, setDisplayName } from "@/lib/device-id";
+import { blockImeEnter } from "@/lib/ime";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import {
   CHAT_MAX_CHARS,
@@ -60,7 +61,7 @@ function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
 
       <section className="flex flex-col gap-3 border-[1.5px] border-ink bg-paper p-5 sm:p-6">
         <h2 className="font-serif text-xl font-extrabold text-marker">방 만들기</h2>
-        <p className="text-[0.9rem] text-text-2">5자리 랜덤 방 코드가 생성됩니다. URL을 친구에게 공유하세요.</p>
+        <p className="text-[0.95rem] text-text-2">5자리 랜덤 방 코드가 생성됩니다. URL을 친구에게 공유하세요.</p>
         <button onClick={() => onCreate(makeRoomId())} className={`${btnPrimary} self-start`}>
           {live ? "새 방 만들기" : "코업 문제 혼자 풀기"}
           <Icon name="arrow" />
@@ -82,6 +83,7 @@ function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
             value={joinId}
             onChange={(e) => setJoinId(normalizeRoomCode(e.target.value))}
             placeholder="방 코드 (예: A4F2X)"
+            onKeyDown={blockImeEnter}
             autoCapitalize="characters"
             autoComplete="off"
             className="min-h-11 min-w-0 flex-1 border-[1.5px] border-ink bg-paper px-3 font-mono uppercase tracking-[0.2em] text-marker outline-none focus:border-marker"
@@ -168,7 +170,7 @@ function SoloCoop({ roomId }: { roomId: string }) {
         </section>
       ) : (
         <section className="flex flex-col gap-4 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="coop-q">
-          <p className="font-mono text-[0.78rem] font-bold text-ink-strong">
+          <p className="font-mono text-[0.85rem] font-bold text-ink-strong">
             챌린지 {idx + 1} / {COOP_CHALLENGES.length}
           </p>
           <h2 id="coop-q" className="font-serif text-[1.3rem] font-extrabold leading-snug text-marker sm:text-[1.5rem]">
@@ -197,11 +199,11 @@ function SoloCoop({ roomId }: { roomId: string }) {
         </section>
       )}
 
-      <details className="border-[1.5px] border-ink-line px-4 py-3 text-[0.85rem] text-text-2">
-        <summary className="cursor-pointer font-bold text-ink-strong">운영자용: 실시간 코업 켜는 방법</summary>
-        <ol className="ml-5 mt-3 list-decimal space-y-1">
+      <details className="border-[1.5px] border-ink-line px-4 text-[0.85rem] text-text-2">
+        <summary className="min-h-11 cursor-pointer py-3 font-bold text-ink-strong">운영자용: 실시간 코업 켜는 방법</summary>
+        <ol className="mb-3 ml-5 list-decimal space-y-1">
           <li>
-            <a className="underline" href="https://supabase.com" target="_blank" rel="noreferrer">
+            <a className="inline-flex min-h-11 items-center underline" href="https://supabase.com" target="_blank" rel="noreferrer">
               supabase.com
             </a>{" "}
             프로젝트 만들기 (무료)
@@ -350,7 +352,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
         </div>
       </header>
 
-      <section className="flex items-center gap-3 border-[1.5px] border-ink bg-paper px-4 py-2 text-[0.92rem]">
+      <section className="flex items-center gap-3 border-[1.5px] border-ink bg-paper px-4 py-2 text-[0.95rem]">
         <label htmlFor="coop-name" className="font-bold text-ink-strong">이름</label>
         <input
           id="coop-name"
@@ -359,7 +361,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
             setNameLocal(e.target.value);
             setDisplayName(e.target.value);
           }}
-          className="min-h-10 min-w-0 flex-1 bg-transparent px-2 text-marker outline-none"
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-2 text-marker outline-none"
           maxLength={24}
         />
         <div className="flex -space-x-1.5">
@@ -367,7 +369,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
             <span
               key={m.id}
               title={m.name}
-              className={`grid h-8 w-7 place-items-center rounded-full border-[1.5px] text-[0.7rem] font-bold ${
+              className={`grid h-8 w-7 place-items-center rounded-full border-[1.5px] text-[0.85rem] font-bold ${
                 m.id === me ? "border-marker bg-marker text-paper" : "border-ink bg-paper text-ink"
               }`}
             >
@@ -378,7 +380,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
       </section>
 
       <section className="flex flex-col gap-4 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="coop-live-q">
-        <div className="flex items-center justify-between font-mono text-[0.78rem] font-bold text-ink-strong">
+        <div className="flex items-center justify-between font-mono text-[0.85rem] font-bold text-ink-strong">
           <span>챌린지 {challengeIdx + 1}</span>
           <span className="font-normal text-text-2">{challenge.id}</span>
         </div>
@@ -418,8 +420,8 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
       </section>
 
       <section className="flex flex-col border-[1.5px] border-ink">
-        <h3 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.8rem] font-bold text-ink-strong">방 채팅</h3>
-        <ol className="flex max-h-56 flex-col gap-1 overflow-y-auto px-4 py-3 text-[0.9rem]" aria-live="polite">
+        <h3 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">방 채팅</h3>
+        <ol className="flex max-h-56 flex-col gap-1 overflow-y-auto px-4 py-3 text-[0.95rem]" aria-live="polite">
           {chat.length === 0 && <li className="text-text-2">아직 메시지가 없어요.</li>}
           {chat.map((c, i) => (
             <li key={i} className={c.from === me ? "text-marker" : "text-text"}>
@@ -441,6 +443,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
             value={msg}
             onChange={(e) => setMsg(e.target.value)}
             placeholder="메시지..."
+            onKeyDown={blockImeEnter}
             maxLength={CHAT_MAX_CHARS}
             className="min-h-11 min-w-0 flex-1 bg-paper px-4 text-marker outline-none"
           />

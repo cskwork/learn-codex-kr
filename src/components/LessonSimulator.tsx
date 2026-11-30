@@ -118,7 +118,7 @@ export default function LessonSimulator({ lesson, nextLesson = null, onComplete 
           className="flex items-center gap-3"
         >
           <TimingTrack total={total} done={done ? total : stepIdx} current={done ? undefined : stepIdx} className="flex-1" />
-          <span className="font-mono text-[0.8rem] tabular-nums text-text-2">
+          <span className="font-mono text-[0.85rem] tabular-nums text-text-2">
             {done ? total : stepIdx + 1} / {total}
           </span>
         </div>
@@ -132,7 +132,7 @@ export default function LessonSimulator({ lesson, nextLesson = null, onComplete 
           className="flex flex-col gap-5 border-[1.5px] border-ink bg-paper p-5 sm:p-7"
           aria-labelledby="step-title"
         >
-          <p className="font-mono text-[0.78rem] font-bold text-ink-strong">
+          <p className="font-mono text-[0.85rem] font-bold text-ink-strong">
             {step.kind === "intro" && "안내"}
             {step.kind === "prompt" && "주관식"}
             {step.kind === "choice" && "객관식"}
@@ -246,7 +246,7 @@ export default function LessonSimulator({ lesson, nextLesson = null, onComplete 
                 <RichText text={step.narration} />
               </p>
               <figure className="border-[1.5px] border-ink">
-                <figcaption className="border-b border-ink-line bg-ink-tint px-3 py-1 font-mono text-[0.72rem] font-bold text-ink-strong">
+                <figcaption className="border-b border-ink-line bg-ink-tint px-3 py-1 font-mono text-[0.85rem] font-bold text-ink-strong">
                   &lt;보기&gt; 터미널 출력
                 </figcaption>
                 <pre className="overflow-x-auto bg-paper-2 p-4 font-mono text-[0.85rem] leading-relaxed text-marker">
@@ -305,7 +305,7 @@ function CompletionScreen({ lesson, nextLesson }: { lesson: Lesson; nextLesson: 
           <h2 id="done-title" className="font-serif text-2xl font-extrabold text-marker">
             레슨 완료!
           </h2>
-          <p className="mt-1 text-[0.92rem] text-text-2">
+          <p className="mt-1 text-[0.95rem] text-text-2">
             {lesson.title} — 진행도가 저장되었습니다.
           </p>
         </div>

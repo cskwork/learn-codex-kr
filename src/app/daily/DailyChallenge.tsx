@@ -94,7 +94,7 @@ export default function DailyChallenge() {
       </header>
 
       <section className="flex flex-col gap-5 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="daily-q">
-        <p className="font-mono text-[0.78rem] font-bold text-ink-strong">주관식 · 1문항</p>
+        <p className="font-mono text-[0.85rem] font-bold text-ink-strong">주관식 · 1문항</p>
         <h2 id="daily-q" className="font-serif text-[1.35rem] font-extrabold leading-snug text-marker sm:text-[1.6rem]">
           {challenge.prompt}
         </h2>
@@ -114,7 +114,7 @@ export default function DailyChallenge() {
         )}
       </section>
 
-      <p className="text-center text-[0.78rem] text-text-2">
+      <p className="text-center text-[0.85rem] text-text-2">
         스트릭은 자정 KST 기준으로 갱신됩니다. 레슨을 끝내거나 오늘의 챌린지를 풀면 하루가 채워집니다.
       </p>
     </div>
@@ -133,8 +133,8 @@ function DoneScreen({ state, note }: { state: DailyState; note: string }) {
         {seconds}
         <span className="ml-1 text-2xl text-ink">s</span>
       </p>
-      <p className="text-[0.92rem] leading-7 text-text">{note}</p>
-      <p className="text-[0.92rem] text-text-2">
+      <p className="text-[0.95rem] leading-7 text-text">{note}</p>
+      <p className="text-[0.95rem] text-text-2">
         스트릭 <strong className="font-mono text-marker">{streak}</strong>일 · 내일 다시 오세요
       </p>
       <ShareButton

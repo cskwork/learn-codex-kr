@@ -56,8 +56,8 @@ function Lobby({ onJoin }: { onJoin: () => void }) {
         </button>
       </section>
       <section className="border-[1.5px] border-ink">
-        <h2 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.8rem] font-bold text-ink-strong">규칙</h2>
-        <ol className="divide-y divide-ink-line text-[0.92rem] text-text">
+        <h2 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">규칙</h2>
+        <ol className="divide-y divide-ink-line text-[0.95rem] text-text">
           {[
             "같은 매치 ID 안의 모든 참가자가 같은 챌린지를 받음",
             "가장 먼저 정답을 맞춘 사람부터 1, 2, 3등",
@@ -209,8 +209,8 @@ function RealRace({ matchId }: { matchId: string }) {
       />
 
       <section className="border-[1.5px] border-ink">
-        <h2 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.8rem] font-bold text-ink-strong">참가자</h2>
-        <ol className="divide-y divide-ink-line text-[0.92rem]">
+        <h2 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">참가자</h2>
+        <ol className="divide-y divide-ink-line text-[0.95rem]">
           {racers.length === 0 && <li className="px-4 py-3 text-text-2">접속 중...</li>}
           {racers.map((r, i) => (
             <li
@@ -220,9 +220,9 @@ function RealRace({ matchId }: { matchId: string }) {
               }`}
             >
               <span className="flex items-center gap-3">
-                <span className="w-6 text-right font-mono text-[0.8rem] text-ink">{i + 1}.</span>
+                <span className="w-6 text-right font-mono text-[0.85rem] text-ink">{i + 1}.</span>
                 {r.name}
-                {r.id === me && <span className="text-[0.72rem] text-ink">(나)</span>}
+                {r.id === me && <span className="text-[0.85rem] text-ink">(나)</span>}
               </span>
               <span className="font-mono text-[0.85rem] tabular-nums">
                 {r.finishedMs !== undefined ? `${(r.finishedMs / 1000).toFixed(2)}s` : "..."}
@@ -268,7 +268,7 @@ function RaceQuestion({
 }) {
   return (
     <section className="flex flex-col gap-4 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="race-q">
-      <p className="font-mono text-[0.78rem] font-bold text-ink-strong">챌린지</p>
+      <p className="font-mono text-[0.85rem] font-bold text-ink-strong">챌린지</p>
       <h2 id="race-q" className="font-serif text-[1.3rem] font-extrabold leading-snug text-marker sm:text-[1.5rem]">
         {challenge.prompt}
       </h2>

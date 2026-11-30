@@ -40,7 +40,7 @@ export function nextLessonSlug(
   lessons: readonly { slug: string; order: number }[],
   done: ReadonlySet<string>
 ): string | null {
-  const sorted = [...lessons].sort((a, b) => a.order - b.order);
+  const sorted = lessons.toSorted((a, b) => a.order - b.order);
   return sorted.find((l) => !done.has(l.slug))?.slug ?? null;
 }
 
@@ -49,7 +49,7 @@ export function lessonAfter(
   lessons: readonly { slug: string; order: number }[],
   slug: string
 ): string | null {
-  const sorted = [...lessons].sort((a, b) => a.order - b.order);
+  const sorted = lessons.toSorted((a, b) => a.order - b.order);
   const idx = sorted.findIndex((l) => l.slug === slug);
   return idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1].slug : null;
 }

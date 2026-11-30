@@ -16,6 +16,7 @@ const siteUrl =
 
 const nextConfig: NextConfig = {
   output: "export",
+  poweredByHeader: false,
   basePath: basePath || undefined,
   assetPrefix: basePath ? `${basePath}/` : undefined,
   trailingSlash: true,

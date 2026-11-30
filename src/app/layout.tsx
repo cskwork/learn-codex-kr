@@ -94,13 +94,13 @@ export default function RootLayout({
           {children}
         </main>
         <footer className="mt-16 border-t-[1.5px] border-ink bg-ink-tint">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-[0.8rem] text-ink-strong sm:px-6">
+          <div className="mx-auto flex w-full max-w-6xl 2xl:max-w-[96rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-[0.85rem] text-ink-strong sm:px-6">
             <span className="font-serif font-extrabold">codex-tutorial</span>
             <span>
               MIT ·{" "}
               <a
                 href="https://github.com/cskwork/learn-codex-kr"
-                className="underline hover:text-marker"
+                className="inline-flex min-h-11 items-center underline hover:text-marker"
               >
                 GitHub
               </a>{" "}

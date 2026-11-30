@@ -68,11 +68,11 @@ export default function Leaderboard() {
       </header>
 
       {loading ? (
-        <p role="status" className="border-[1.5px] border-ink-line px-4 py-6 text-center text-[0.9rem] text-text-2">
+        <p role="status" className="border-[1.5px] border-ink-line px-4 py-6 text-center text-[0.95rem] text-text-2">
           불러오는 중...
         </p>
       ) : error ? (
-        <p role="alert" className="border-[1.5px] border-pen bg-pen-tint px-4 py-6 text-center text-[0.9rem] text-pen">
+        <p role="alert" className="border-[1.5px] border-pen bg-pen-tint px-4 py-6 text-center text-[0.95rem] text-pen">
           랭킹을 불러오지 못했어요. 잠시 후 새로고침해 주세요.
         </p>
       ) : rows.length === 0 ? (
@@ -94,7 +94,7 @@ export default function Leaderboard() {
         </div>
       ) : (
         <div className="border-[1.5px] border-ink">
-          <div className="grid grid-cols-[3rem_1fr_auto] border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.75rem] font-bold text-ink-strong">
+          <div className="grid grid-cols-[3rem_1fr_auto] border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">
             <span>순위</span>
             <span>이름</span>
             <span>최고 기록</span>
@@ -107,16 +107,16 @@ export default function Leaderboard() {
                   key={r.device_id + i}
                   className={`grid grid-cols-[3rem_1fr_auto] items-center px-4 py-3 ${mine ? "bg-paper-2" : ""}`}
                 >
-                  <span className="font-mono text-[0.9rem] font-bold text-ink">{i + 1}</span>
+                  <span className="font-mono text-[0.95rem] font-bold text-ink">{i + 1}</span>
                   <span className={mine ? "font-bold text-marker" : "text-text"}>
                     {r.display_name || "익명"}
-                    {mine && <span className="ml-1 text-[0.72rem] text-ink">(나)</span>}
+                    {mine && <span className="ml-1 text-[0.85rem] text-ink">(나)</span>}
                   </span>
                   <span className="text-right">
                     <span className="block font-mono text-[1rem] font-bold tabular-nums text-marker">
                       {(r.best_time_ms / 1000).toFixed(2)}s
                     </span>
-                    <span className="text-[0.72rem] text-text-2">{r.races}회 참가</span>
+                    <span className="text-[0.85rem] text-text-2">{r.races}회 참가</span>
                   </span>
                 </li>
               );

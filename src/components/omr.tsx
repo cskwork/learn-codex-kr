@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
+import { blockImeEnter } from "@/lib/ime";
 
 /* Shared OMR answer-card primitives. Server-safe (no hooks). */
 
 export const btnPrimary =
-  "inline-flex min-h-11 items-center justify-center gap-2 bg-marker px-5 py-2.5 text-sm font-bold text-paper transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-ink-strong hover:shadow-[0_6px_14px_-6px_rgba(163,22,63,0.55)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex min-h-12 items-center justify-center gap-2 bg-marker px-5 py-2.5 text-sm font-bold text-paper transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-ink-strong hover:shadow-[0_6px_14px_-6px_rgba(163,22,63,0.55)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-40";
 
 export const btnSecondary =
   "inline-flex min-h-11 items-center justify-center gap-2 border-[1.5px] border-ink bg-paper px-5 py-2.5 text-sm font-bold text-ink-strong transition-colors duration-200 hover:bg-ink-tint disabled:pointer-events-none disabled:opacity-40";
 
 export const backLink =
-  "inline-flex items-center gap-1.5 text-sm text-text-2 underline-offset-4 hover:text-ink-strong hover:underline";
+  "inline-flex min-h-11 items-center gap-1.5 text-sm text-text-2 underline-offset-4 hover:text-ink-strong hover:underline";
 
 export function Oval({
   filled = false,
@@ -26,7 +27,7 @@ export function Oval({
 }) {
   return (
     <span
-      className="oval text-[0.72rem] font-bold"
+      className="oval text-[0.85rem] font-bold"
       data-filled={filled}
       data-wrong={wrong}
       style={{ width: size, height: Math.round(size * 1.25) }}
@@ -141,12 +142,12 @@ export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) 
     <div
       role="status"
       aria-live="polite"
-      className={`flex items-start gap-3 border-[1.5px] px-4 py-3 text-sm leading-relaxed ${
+      className={`flex items-start gap-3 border-[1.5px] px-4 py-3 text-[0.95rem] leading-relaxed ${
         ok ? "border-marker bg-paper text-text" : "border-pen bg-pen-tint text-pen"
       }`}
     >
       <span
-        className={`mt-0.5 inline-flex h-6 min-w-12 flex-none items-center justify-center px-1.5 font-mono text-[0.7rem] font-bold ${
+        className={`mt-0.5 inline-flex h-6 min-w-12 flex-none items-center justify-center px-1.5 font-mono text-[0.85rem] font-bold ${
           ok ? "bg-marker text-paper" : "border border-pen text-pen"
         }`}
       >
@@ -160,11 +161,12 @@ export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) 
 /** 주관식 답란: the command input, set in the coding face. */
 export function AnswerField({
   label = "답란",
+  onKeyDown,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; ref?: React.Ref<HTMLInputElement> }) {
   return (
     <label className="group flex items-stretch border-[1.5px] border-ink bg-paper focus-within:border-marker focus-within:shadow-[0_4px_12px_-6px_rgba(20,18,20,0.35)]">
-      <span className="flex w-14 flex-none items-center justify-center border-r-[1.5px] border-ink bg-ink-tint font-mono text-[0.72rem] font-bold text-ink-strong group-focus-within:border-marker">
+      <span className="flex w-14 flex-none items-center justify-center border-r-[1.5px] border-ink bg-ink-tint font-mono text-[0.85rem] font-bold text-ink-strong group-focus-within:border-marker">
         {label}
       </span>
       <span className="flex flex-1 items-center gap-2 px-3">
@@ -177,6 +179,10 @@ export function AnswerField({
           autoComplete="off"
           spellCheck={false}
           {...props}
+          onKeyDown={(e) => {
+            blockImeEnter(e);
+            onKeyDown?.(e);
+          }}
           className="min-h-12 w-full min-w-0 bg-transparent font-mono text-base text-marker outline-none"
         />
       </span>
@@ -187,7 +193,7 @@ export function AnswerField({
 /** Pink printed band used as the header strip of every sheet. */
 export function SheetBand({ left, right }: { left: ReactNode; right?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-y-[1.5px] border-ink bg-ink-tint px-3 py-1.5 text-[0.78rem] font-bold text-ink-strong">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-y-[1.5px] border-ink bg-ink-tint px-3 py-1.5 text-[0.85rem] font-bold text-ink-strong">
       <span>{left}</span>
       {right && <span className="font-mono font-normal">{right}</span>}
     </div>

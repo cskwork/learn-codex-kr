@@ -52,11 +52,12 @@ body {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 body {
   min-width: 320px;
+  min-height: 100dvh;
   text-rendering: optimizeLegibility;
 }
 
@@ -67,7 +68,20 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--pen);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+/* Counts, timers and scores keep their width as digits change. */
+.font-mono,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Commands, URLs and code may break anywhere so they never push the page wide. */
+code,
+pre,
+kbd {
+  overflow-wrap: anywhere;
 }
 
 input,
@@ -197,5 +211,15 @@ h3 {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+  /* No spatial movement: drop the stamp scale-in and hover lifts. */
+  .stamp-in {
+    animation: none;
+    transform: rotate(-2deg);
+  }
+  :hover,
+  :active,
+  .group:hover * {
+    translate: none !important;
   }
 }

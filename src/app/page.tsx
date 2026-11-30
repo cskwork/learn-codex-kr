@@ -89,9 +89,9 @@ export default function Home() {
   }));
 
   return (
-    <div>
+    <div className="overflow-x-clip">
       {/* First viewport: exam paper header + the visitor's own answer card */}
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24">
+      <section className="mx-auto grid w-full max-w-6xl 2xl:max-w-[96rem] gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24">
         <div className="flex flex-col gap-7">
           <SheetBand left="Codex CLI 실전 연습 · 제1교시" right="한국어 · 회원가입 없음" />
 
@@ -118,13 +118,13 @@ export default function Home() {
             <PresenceBadge variant="card" />
           </div>
 
-          <div className="max-w-[38rem] border-[1.5px] border-dashed border-ink-line px-4 py-3 text-[0.92rem] leading-7">
+          <div className="max-w-[38rem] border-[1.5px] border-dashed border-ink-line px-4 py-3 text-[0.95rem] leading-7">
             <strong className="text-ink-strong">첫 레슨 결과물 · </strong>
             내 작업에 바로 복붙 가능한{" "}
             <strong className="text-marker">목표 문장 + 3단계 계획 + 검증 체크리스트</strong>를 만듭니다.
           </div>
 
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.82rem] text-text-2">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.85rem] text-text-2">
             {["GitHub 오픈소스", "진행도 브라우저 저장", "Supabase 없어도 기본 학습 가능"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <Icon name="check" size={15} className="text-ink" />
@@ -150,7 +150,7 @@ export default function Home() {
 
       {/* 채점 기준: what lesson one grades */}
       <section className="border-y-[1.5px] border-ink bg-ink-tint/60">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+        <div className="mx-auto grid w-full max-w-6xl 2xl:max-w-[96rem] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
           <div>
             <h2 className="font-serif text-3xl font-extrabold leading-tight text-marker sm:text-[2.4rem]">
               첫 레슨에서 채점하는 세 가지
@@ -169,7 +169,7 @@ export default function Home() {
                   <span>{item.step}</span>
                 </span>
                 <h3 className="mt-4 text-base font-bold text-marker">{item.title}</h3>
-                <p className="mt-2 text-[0.88rem] leading-6 text-text-2">{item.desc}</p>
+                <p className="mt-2 text-[0.95rem] leading-6 text-text-2">{item.desc}</p>
               </li>
             ))}
           </ol>
@@ -177,12 +177,12 @@ export default function Home() {
       </section>
 
       {/* 시간표: the four ways to practise */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+      <section className="mx-auto w-full max-w-6xl 2xl:max-w-[96rem] px-4 py-16 sm:px-6">
         <h2 className="font-serif text-3xl font-extrabold text-marker sm:text-[2.4rem]">
           네 가지 방식으로 연습합니다
         </h2>
         <div className="mt-8 border-[1.5px] border-ink">
-          <div className="hidden grid-cols-[6rem_7rem_1fr_10rem] border-b-[1.5px] border-ink bg-ink-tint text-[0.75rem] font-bold text-ink-strong md:grid">
+          <div className="hidden grid-cols-[6rem_7rem_1fr_10rem] border-b-[1.5px] border-ink bg-ink-tint text-[0.85rem] font-bold text-ink-strong md:grid">
             <span className="border-r border-ink-line px-4 py-2">교시</span>
             <span className="border-r border-ink-line px-4 py-2">영역</span>
             <span className="border-r border-ink-line px-4 py-2">과목</span>
@@ -198,12 +198,12 @@ export default function Home() {
                   <span className="font-mono text-sm font-bold text-ink-strong md:self-stretch md:border-r md:border-ink-line md:px-4 md:py-6">
                     {p.period}
                   </span>
-                  <span className="text-[0.8rem] font-bold text-ink md:self-stretch md:border-r md:border-ink-line md:px-4 md:py-6">
+                  <span className="text-[0.85rem] font-bold text-ink md:self-stretch md:border-r md:border-ink-line md:px-4 md:py-6">
                     {p.kind}
                   </span>
                   <span className="col-span-2 md:col-span-1 md:self-stretch md:border-r md:border-ink-line md:px-4 md:py-5">
                     <span className="block font-serif text-xl font-extrabold text-marker">{p.title}</span>
-                    <span className="mt-1 block max-w-[34rem] text-[0.9rem] leading-6 text-text-2">{p.desc}</span>
+                    <span className="mt-1 block max-w-[34rem] text-[0.95rem] leading-6 text-text-2">{p.desc}</span>
                   </span>
                   <span className="col-span-2 mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-marker group-hover:text-ink-strong md:col-span-1 md:mt-0 md:px-4">
                     {p.cta}
@@ -217,7 +217,7 @@ export default function Home() {
       </section>
 
       {/* 수험생 유의사항 */}
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-8 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
+      <section className="mx-auto grid w-full max-w-6xl 2xl:max-w-[96rem] gap-10 px-4 pb-8 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
           <h2 className="font-serif text-3xl font-extrabold leading-tight text-marker sm:text-[2.4rem]">
             “배우기”가 아니라
@@ -233,7 +233,7 @@ export default function Home() {
           </div>
         </div>
         <div className="border-[1.5px] border-ink">
-          <p className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.8rem] font-bold text-ink-strong">
+          <p className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">
             수험생 유의사항
           </p>
           <ol className="divide-y divide-ink-line">
@@ -242,7 +242,7 @@ export default function Home() {
                 <span className="font-mono text-sm font-bold text-ink">{i + 1}.</span>
                 <span>
                   <span className="block font-bold text-marker">{n.title}</span>
-                  <span className="mt-1 block text-[0.9rem] leading-6 text-text-2">{n.desc}</span>
+                  <span className="mt-1 block text-[0.95rem] leading-6 text-text-2">{n.desc}</span>
                 </span>
               </li>
             ))}

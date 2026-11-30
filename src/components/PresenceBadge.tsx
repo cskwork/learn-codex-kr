@@ -39,7 +39,7 @@ export default function PresenceBadge({ variant = "compact", channel = "lck:glob
   return (
     <span
       className={`inline-flex items-center gap-1.5 font-mono tabular-nums text-text-2 ${
-        variant === "card" ? "border-[1.5px] border-ink-line px-2.5 py-1 text-[0.8rem]" : "text-[0.72rem]"
+        variant === "card" ? "border-[1.5px] border-ink-line px-2.5 py-1 text-[0.85rem]" : "text-[0.85rem]"
       }`}
     >
       <span aria-hidden className="inline-block h-2 w-2 bg-ink motion-safe:animate-pulse" />

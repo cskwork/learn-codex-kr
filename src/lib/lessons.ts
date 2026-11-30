@@ -395,7 +395,7 @@ const lessons: Lesson[] = [
   },
 ];
 
-export const allLessons = [...lessons].sort((a, b) => a.order - b.order);
+export const allLessons = lessons.toSorted((a, b) => a.order - b.order);
 
 export function getLesson(slug: string): Lesson | undefined {
   return lessons.find((l) => l.slug === slug);

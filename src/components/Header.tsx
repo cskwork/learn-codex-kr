@@ -17,7 +17,7 @@ export default function Header() {
   const pathname = usePathname() ?? "/";
   return (
     <header className="sticky top-0 z-30 border-b-[1.5px] border-ink bg-paper/95 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-stretch justify-between gap-x-4 px-4 sm:flex-nowrap sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl 2xl:max-w-[96rem] flex-wrap items-stretch justify-between gap-x-4 px-4 sm:flex-nowrap sm:px-6">
         <Link
           href="/"
           className="flex min-h-12 items-center gap-2.5 py-2 text-marker"
