@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s · codex-tutorial",
   },
   description:
-    "내 Mac을 AI 코딩 작업장으로 만드는 한국어 Codex CLI 인터랙티브 학습 사이트. 회원가입 없이 5분에 시작.",
+    "Codex CLI 명령을 브라우저에서 직접 입력하며 배우는 한국어 연습장입니다. 회원가입 없이 바로 시작합니다.",
   applicationName: "codex-tutorial",
   alternates: {
     canonical: "./",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "codex-tutorial · Codex CLI 한국어 훈련장",
     description:
-      "좋은 지시, 작업 분해, 검증 루프를 짧은 실습과 챌린지로 익히는 한국어 Codex CLI 학습 제품.",
+      "명령을 직접 입력해 바로 채점받고, 내 작업에 쓸 지시문까지 만드는 한국어 Codex CLI 연습장.",
     url: "./",
     siteName: "codex-tutorial",
     locale: "ko_KR",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "codex-tutorial · Codex CLI 한국어 훈련장",
-    description: "회원가입 없이 5분에 시작하는 한국어 Codex CLI 인터랙티브 학습.",
+    description: "회원가입 없이 브라우저에서 바로 시작하는 한국어 Codex CLI 연습장.",
     images: [OG_IMAGE.url],
   },
 };

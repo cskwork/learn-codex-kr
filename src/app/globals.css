@@ -42,6 +42,8 @@
 html {
   font-size: 17px;
   color-scheme: light;
+  /* Keep focused fields clear of the sticky header (two rows on a phone). */
+  scroll-padding-top: 7rem;
   scrollbar-color: var(--ink-line) var(--paper);
 }
 
@@ -66,7 +68,9 @@ body {
   color: var(--ink-strong);
 }
 
-:focus-visible {
+/* A `.framed` input sits inside a drawn frame, so the frame shows the ring for it. */
+:focus-visible:not(.framed),
+:has(> .framed:focus-visible) {
   outline: 2px solid var(--pen);
   outline-offset: 2px;
 }
@@ -84,11 +88,14 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-input,
-button,
-textarea,
-select {
-  font: inherit;
+/* In the base layer, so font utilities on a control still win. */
+@layer base {
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+  }
 }
 
 input,
@@ -98,7 +105,8 @@ select {
   caret-color: var(--ink);
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: #7a6870;
 }
 

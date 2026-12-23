@@ -14,16 +14,16 @@ web
 ## Users
 
 - Korean-speaking developers and learners meeting OpenAI Codex CLI for the first
-  time, or who want the `/goal` → `/plan` → `/verify` habit in their hands.
+  time, or who want the plan → change → check (`/plan`, `/diff`, `/review`, tests) habit in their hands.
 - They often study in short bursts on a phone (commute, break) and sometimes
   with a friend. **(inferred from brief: "모바일 우선", "친구와 함께")**
 
 ## Product Purpose
 
 A Korean, no-signup, browser-based practice ground for Codex CLI. The visitor
-types real commands into a simulated terminal, gets instant feedback, and leaves
-each lesson with a reusable routine: a goal sentence, a small plan, and a
-verification checklist. Success for the project is sustained concurrent
+types real commands into a simulated terminal and gets feedback that names the
+mistake. The task brief (`/brief`) then turns their own work into a prompt with a
+goal, context, constraints and a verifiable done condition. Success for the project is sustained concurrent
 learners (brief target: 100 CCU); success for a visitor is finishing the first
 lesson in about five minutes.
 
@@ -35,8 +35,11 @@ co-op and race loops so people come back. **(inferred)**
 
 ## Operating Context
 
-- Five static lessons (`src/lib/lessons.ts`): intro, /goal, /plan, /verify,
+- Five static lessons (`src/lib/lessons.ts`): intro, /goal, /plan, verify
+  (`/diff`, `/review`, running tests),
   real-world cycle. Step kinds: intro, prompt, choice, terminal, summary.
+- Task brief builder (`/brief`) and searchable command reference (`/commands`),
+  both local to the browser.
 - Daily challenge (KST day rotation), streak, race (1-minute match slots),
   co-op rooms (5-char code), weekly leaderboard.
 - Progress lives in `localStorage` per device; Supabase (optional) adds cloud
@@ -66,7 +69,9 @@ co-op and race loops so people come back. **(inferred)**
 
 1. First success in five minutes beats completeness.
 2. Practice the real command, not a description of it.
-3. Every "done" is verified; the product models the `/verify` habit it teaches.
+3. Every "done" is verified; the product models the checking habit it teaches.
+   Codex CLI has no `/verify` command; never teach a command that is not in
+   `src/lib/commands.ts`, and re-check that file against the official docs.
 4. Honest about what is offline or local-only.
 5. Works one-handed on a phone.
 

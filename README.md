@@ -1,6 +1,6 @@
 # learn-codex-kr
 
-> OpenAI Codex CLI를 설치·가입 없이 브라우저에서 한국어로 연습하는 학습 사이트. 레슨 5개, 오늘의 챌린지, 2인 코업·레이스 모드.
+> OpenAI Codex CLI를 설치·가입 없이 브라우저에서 한국어로 연습하는 학습 사이트. 레슨 5개, 오늘의 챌린지, 작업 지시서, 명령어 사전, 2인 코업·레이스 모드.
 
 라이브: <https://learn-codex-kr.vercel.app> (Vercel, 루트 경로) · <https://cskwork.github.io/learn-codex-kr/> (GitHub Pages, `/learn-codex-kr` 서브패스)
 
@@ -10,8 +10,9 @@
 
 ## 어떤 문제를 푸나
 
-Codex CLI의 `/goal`, `/plan`, `/verify` 같은 슬래시 명령은 영어 문서와 실제 설치 환경이 있어야 익힐 수 있습니다.
-이 사이트는 명령을 직접 입력하면 즉시 정답·힌트를 돌려주는 시뮬레이터로 그 진입 장벽을 없앱니다.
+Codex CLI의 `/goal`, `/plan`, `/diff`, `/review` 같은 슬래시 명령은 영어 문서와 실제 설치 환경이 있어야 익힐 수 있습니다.
+이 사이트는 명령을 직접 입력하면 즉시 채점하고, 틀리면 무엇이 다른지(오타, 없는 명령, 다른 일을 하는 명령) 알려 주는 시뮬레이터로 그 진입 장벽을 낮춥니다.
+연습한 뒤에는 `/brief`에서 목표·참고할 내용·조건·완료 조건을 적어 Codex에 붙여 넣을 지시문을 만들고, `/commands`에서 명령을 한국어로 찾습니다.
 서버 없이 정적 파일로만 배포되고, 진행도는 기기(localStorage)에 남습니다. Supabase를 연결하면 같은 코드가
 실시간 코업·레이스와 주간 리더보드로 확장됩니다.
 
@@ -26,11 +27,11 @@ flowchart LR
     R["레이스 매치<br/>app/race/RaceMode.tsx"]
     P["동접자 배지<br/>components/PresenceBadge.tsx"]
     LB["주간 리더보드<br/>app/leaderboard"]
-    MP["규칙 (순수 함수)<br/>lib/multiplayer.ts · lib/streak.ts · lib/challenges.ts"]
-    ST["lib/storage.ts<br/>localStorage + best-effort 동기화"]
+    MP["규칙 (순수 함수)<br/>lib/grade.ts · lib/commands.ts · lib/brief.ts<br/>lib/multiplayer.ts · lib/streak.ts · lib/records.ts"]
+    ST["lib/storage.ts → lib/local-store.ts<br/>localStorage + best-effort 동기화"]
     SB["lib/supabase.ts<br/>env 없으면 null"]
   end
-  LS[("localStorage<br/>lck.progress · lck.streak · lck.scores · lck.device-id")]
+  LS[("localStorage<br/>lck.progress · lck.streak · lck.scores · lck.daily<br/>lck.lesson-drafts · lck.brief · lck.device-id")]
   subgraph Supabase["Supabase (선택)"]
     RT["Realtime 채널<br/>coop:ROOM · race:r-분 · lck:global<br/>presence + broadcast"]
     PG[("Postgres + RLS<br/>lesson_progress · race_scores<br/>daily_challenge_completions · weekly_leaderboard 뷰")]
@@ -51,6 +52,8 @@ flowchart LR
 - **서버 없는 정적 export.** API 라우트·미들웨어·서버 액션이 없고 모든 동적 동작은 브라우저의 Supabase anon 클라이언트가 처리합니다 (`next.config.ts`의 `output: "export"`). → [ADR 0001](docs/adr/0001-static-export-with-optional-supabase.md)
 - **Supabase가 없어도 전부 동작.** `getSupabase()`가 env 없을 때 `null`을 돌려주고, 코업·레이스는 `SoloCoop`·`SoloRace`로, 리더보드는 로컬 기록으로 내려갑니다 (`src/lib/supabase.ts`, `src/app/coop/CoopRoom.tsx`, `src/app/race/RaceMode.tsx`).
 - **실시간 상태는 서버 없이 presence + broadcast로만 동기화.** presence 키를 device id로 써서 한 기기의 여러 탭을 한 명으로 셉니다. 레이스는 1분 슬롯 id(`r-<분>`)와 그 id의 해시로 모든 클라이언트가 같은 매치·같은 문제를 계산합니다 (`src/lib/multiplayer.ts`). → [ADR 0002](docs/adr/0002-realtime-presence-broadcast-no-server.md)
+- **가르치는 명령은 테스트로 지킴.** `src/lib/commands.ts`가 명령 목록의 유일한 출처이고, `content.test.ts`가 레슨·챌린지에 Codex CLI에 없는 슬래시 명령이 들어가면 실패합니다. 이전 버전이 가르치던 `/verify`는 실제로 없는 명령이라 `/diff`, `/review`, 테스트 실행으로 바꿨습니다(URL `/lessons/verify`와 완료 기록은 유지). 확인 기준: 공식 문서와 `codex` 0.179.0, 2026-12-23.
+- **저장 접근은 한 곳에서.** `lib/local-store.ts`만 localStorage를 만지고, `lib/records.ts`의 파서가 손상되거나 오래된 값을 정상 값으로 바꿉니다. 저장이 막힌 브라우저에서는 탭을 닫을 때까지 메모리에 보관합니다.
 - **회원가입 없는 device-id 정체성.** `lck.device-id`를 localStorage에 만들고 동물 이름 + id 끝 3자리로 표시명을 정합니다 (`src/lib/device-id.ts`). DB 쓰기의 신원도 이 값이라 위변조 방어는 없습니다(아래 한계).
 - **스트릭은 KST 자정 기준.** UTC로 세던 버그를 고친 순수 함수 `kstDay`·`advanceStreak` (`src/lib/streak.ts`, 커밋 `fead66e`).
 - **한 빌드로 두 배포.** Vercel(`VERCEL` env)에서는 루트, 그 외 production 빌드는 `/learn-codex-kr` basePath (`next.config.ts`, 커밋 `b6355d9`).
@@ -72,15 +75,19 @@ pnpm build      # 정적 export → out/
 
 ## 테스트
 
-2026-10-28, `pnpm test` (Node 22.19, pnpm 10.34): **15 passed / 0 failed / 0 skipped**
+2026-12-24, `pnpm test` (Node 22.22, pnpm 10.34): **39 passed / 0 failed / 0 skipped**
 
 | 파일 | 대상 | 개수 |
 |---|---|---|
 | `src/lib/streak.test.ts` | KST 날짜, 스트릭 증가·끊김, 다음 레슨 | 6 |
-| `src/lib/multiplayer.test.ts` | 방 코드, 1분 매치 슬롯, 매치별 문제 선택, presence → 참가자/순위, 채팅 제한, 다른 문제의 `solved` 무시 | 9 |
+| `src/lib/multiplayer.test.ts` | 방 코드, 1분 매치 슬롯, 매치별 문제 선택, 혼자 할 때 문제 반복 방지, presence → 참가자/순위, 채팅 제한, 다른 문제의 `solved` 무시 | 10 |
+| `src/lib/content.test.ts` | 모든 문제가 자기 정답을 받아들이는지, 없는 명령을 가르치지 않는지, 공개 URL 유지, 하루 한 문제 | 5 |
+| `src/lib/grade.test.ts` | 채점, 오답 원인 설명, 정답 공개 시점, 명령 검색 | 7 |
+| `src/lib/brief.test.ts` | 지시문 생성, 규칙 점검, `/goal` 4,000자 제한, 손상된 저장값 | 6 |
+| `src/lib/records.test.ts` | 이전 버전 저장값 호환, 손상된 저장값, 레슨 이어 하기, 최근 7일 기록 | 5 |
 
-같은 날 `pnpm lint`: 0 errors, 8 warnings (React 19 `set-state-in-effect`/`purity`, `eslint.config.mjs`에서 의도적으로 warn).
-`pnpm build`: 14개 정적 페이지 생성 성공. CI(`.github/workflows/ci.yml`)가 PR과 `main` push마다 lint·typecheck·test·build를 돌립니다.
+같은 날 `pnpm lint`: 0 errors, 0 warnings.
+`pnpm build`: 16개 정적 페이지 생성 성공. CI(`.github/workflows/ci.yml`)가 PR과 `main` push마다 lint·typecheck·test·build를 돌립니다.
 
 실시간 채널 자체(Supabase 왕복)는 자동 테스트가 없습니다. 테스트는 채널 이벤트에 적용되는 규칙만 검증합니다.
 
@@ -103,9 +110,10 @@ pnpm build      # 정적 export → out/
 ## 디렉터리
 
 ```
-src/app/            페이지: 랜딩, lessons/[slug] (SSG), coop, race, daily, leaderboard
-src/components/     LessonSimulator, PresenceBadge, StreakBadge, ShareButton, omr(공통 UI)
-src/lib/            lessons, challenges, multiplayer, streak, storage, supabase, device-id, paths
+src/app/            페이지: 랜딩, lessons/[slug] (SSG), daily, coop, race, leaderboard, brief, commands
+src/components/     LessonSimulator, LessonStepView, AnswerForm(모든 주관식 문제), CopyButton, omr(공통 UI) 등
+src/lib/            규칙(순수 함수): grade, commands, brief, records, multiplayer, streak
+                    내용: lessons, challenges · 입출력: local-store, storage, supabase, device-id
 supabase/migrations/0001_init.sql   테이블 3개 + weekly_leaderboard 뷰 + RLS
 .github/workflows/  ci.yml (검증), deploy.yml (GitHub Pages 배포)
 ```

@@ -13,6 +13,7 @@ import {
   pickForMatch,
   raceRank,
   racersFromPresence,
+  soloMatchId,
 } from "./multiplayer.ts";
 
 test("makeRoomId yields a five-character upper-case code from the random source", () => {
@@ -43,6 +44,17 @@ test("pickForMatch is deterministic per match id and stays inside the pool", () 
   const long = "r-aaaaaaaa";
   assert.ok(hashStr(long) < 0);
   assert.ok(pool.includes(pickForMatch(long, pool)));
+});
+
+test("soloMatchId never repeats the question that was just answered", () => {
+  const pool = ["a", "b", "c"];
+  let previous = soloMatchId(pool, undefined, 1_000);
+  for (let i = 0; i < 100; i++) {
+    const next = soloMatchId(pool, previous, 1_000 + i);
+    assert.notEqual(pickForMatch(next, pool), pickForMatch(previous, pool));
+    previous = next;
+  }
+  assert.equal(soloMatchId(["only"], "s-1", 5), "s-5");
 });
 
 test("membersFromPresence keys members by device id and collapses a device's tabs", () => {

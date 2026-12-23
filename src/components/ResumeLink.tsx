@@ -9,7 +9,7 @@ type L = { slug: string; order: number; title: string };
 
 /**
  * Primary action that always points at the learner's next unfinished lesson.
- * First-time visitors see the original "start" copy.
+ * First-time visitors start with lesson one.
  */
 export default function ResumeLink({ lessons, className = "" }: { lessons: L[]; className?: string }) {
   const { ready, done } = useProgress();
@@ -20,14 +20,14 @@ export default function ResumeLink({ lessons, className = "" }: { lessons: L[]; 
   if (!next) {
     return (
       <Link href="/daily" className={`${btnPrimary} ${className}`}>
-        모든 레슨 완료 · 오늘의 챌린지 풀기
+        레슨 모두 완료, 오늘의 챌린지 풀기
         <Icon name="arrow" />
       </Link>
     );
   }
   return (
     <Link href={`/lessons/${next.slug}`} className={`${btnPrimary} ${className}`}>
-      {started ? `이어서 학습: ${next.title}` : "5분 만에 첫 작업 성공하기"}
+      {started ? `이어서 학습: ${next.title}` : "첫 레슨 시작하기"}
       <Icon name="arrow" />
     </Link>
   );

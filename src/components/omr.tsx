@@ -1,7 +1,13 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { blockImeEnter } from "@/lib/ime";
 
 /* Shared OMR answer-card primitives. Server-safe (no hooks). */
+
+/** `ref` for a result that replaces the control the learner just used, so focus is not lost. Needs `tabIndex={-1}`. */
+export function focusOnMount(el: HTMLElement | null): void {
+  el?.focus({ preventScroll: true });
+}
 
 export const btnPrimary =
   "inline-flex min-h-12 items-center justify-center gap-2 bg-marker px-5 py-2.5 text-sm font-bold text-paper transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-ink-strong hover:shadow-[0_6px_14px_-6px_rgba(163,22,63,0.55)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-40";
@@ -136,12 +142,10 @@ export function RichText({ text }: { text: string }) {
   );
 }
 
-/** 판독 결과: machine-read verdict. Announced to assistive tech. */
+/** 판독 결과: machine-read verdict. Render it inside a mounted `role="status"` region. */
 export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
     <div
-      role="status"
-      aria-live="polite"
       className={`flex items-start gap-3 border-[1.5px] px-4 py-3 text-[0.95rem] leading-relaxed ${
         ok ? "border-marker bg-paper text-text" : "border-pen bg-pen-tint text-pen"
       }`}
@@ -153,7 +157,7 @@ export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) 
       >
         {ok ? "정답" : "힌트"}
       </span>
-      <span className="pt-0.5">{children}</span>
+      <span className="min-w-0 pt-0.5">{children}</span>
     </div>
   );
 }
@@ -161,16 +165,22 @@ export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) 
 /** 주관식 답란: the command input, set in the coding face. */
 export function AnswerField({
   label = "답란",
+  prompt = "$",
   onKeyDown,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; ref?: React.Ref<HTMLInputElement> }) {
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  label?: string;
+  /** "$" for the shell, ">" inside a Codex session. */
+  prompt?: "$" | ">";
+  ref?: React.Ref<HTMLInputElement>;
+}) {
   return (
     <label className="group flex items-stretch border-[1.5px] border-ink bg-paper focus-within:border-marker focus-within:shadow-[0_4px_12px_-6px_rgba(20,18,20,0.35)]">
       <span className="flex w-14 flex-none items-center justify-center border-r-[1.5px] border-ink bg-ink-tint font-mono text-[0.85rem] font-bold text-ink-strong group-focus-within:border-marker">
         {label}
       </span>
-      <span className="flex flex-1 items-center gap-2 px-3">
-        <span aria-hidden className="font-mono text-ink">$</span>
+      <span className="relative flex min-w-0 flex-1 items-center">
+        <span aria-hidden className="pointer-events-none absolute left-3 font-mono text-ink">{prompt}</span>
         <input
           type="text"
           inputMode="text"
@@ -181,12 +191,58 @@ export function AnswerField({
           {...props}
           onKeyDown={(e) => {
             blockImeEnter(e);
+            // A held Enter must not run through several questions.
+            if (e.key === "Enter" && e.repeat) e.preventDefault();
             onKeyDown?.(e);
           }}
-          className="min-h-12 w-full min-w-0 bg-transparent font-mono text-base text-marker outline-none"
+          className="framed min-h-12 w-full min-w-0 self-stretch bg-transparent px-3 pl-8 font-mono text-base text-marker outline-none"
         />
       </span>
     </label>
+  );
+}
+
+/** Ballpoint-blue notice: offline modes and anything the learner should know first. */
+export function Notice({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2 border-[1.5px] border-pen bg-pen-tint px-3 py-2 text-[0.85rem] leading-6 text-pen">
+      <Icon name="info" size={16} className="mt-1" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** Rubber-stamp mark for a finished task. */
+export function Stamp({ children }: { children: ReactNode }) {
+  return (
+    <span className="stamp-in inline-flex border-[2.5px] border-ink px-3 py-1 font-serif text-xl font-extrabold text-ink">
+      {children}
+    </span>
+  );
+}
+
+/** Top of every task page: way back, sheet band, title and one-line summary. */
+export function PageHeader({
+  back = { href: "/", label: "홈" },
+  band,
+  title,
+  children,
+}: {
+  back?: { href: string; label: string };
+  band: { left: ReactNode; right?: ReactNode };
+  title: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-3">
+      <Link href={back.href} className={backLink}>
+        <Icon name="back" size={15} />
+        {back.label}
+      </Link>
+      <SheetBand {...band} />
+      <h1 className="font-serif text-[2.2rem] font-extrabold tracking-[-0.02em] text-marker sm:text-[2.7rem]">{title}</h1>
+      {children}
+    </header>
   );
 }
 

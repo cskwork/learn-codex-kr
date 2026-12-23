@@ -147,7 +147,7 @@ Committed two-ink print on white paper, plus one ballpoint accent.
 
 ## Layout
 
-Max width 72rem (home) and 48rem (task pages), 16px/24px gutters. Home first viewport: two columns at ≥1024px (headline + actions left, the answer card right), stacked on mobile with the primary action above the fold. Tables collapse to stacked rows under 768px. Header nav becomes a full-width 5-column tab strip on mobile. Spacing snaps to an 8px module; faint grid is 32px.
+Max width 72rem (home) and 48rem (task pages), 16px/24px gutters. Home first viewport: two columns at ≥1024px (headline + actions left, the answer card right), stacked on mobile with the primary action above the fold. Tables collapse to stacked rows under 768px. Header nav becomes a full-width 7-column tab strip on mobile. Spacing snaps to an 8px module; faint grid is 32px.
 
 ## Elevation & Depth
 
@@ -165,10 +165,11 @@ Square corners everywhere. The only curve is the answer oval (999px radius, 4:5 
 - **Secondary:** paper with 1.5px ink border and ink-strong text; hover fills ink-tint.
 
 ### Inputs / Fields
-- **답란 (AnswerField):** 1.5px ink frame, a pink "답란" label cell, `$` prompt in ink, Nanum Gothic Coding 16px. Focus turns the frame marker black with a soft shadow.
+- **지시서 칸:** four stacked sheet bands with borderless textareas; the band's oval fills when that part passes its check.
+- **답란 (AnswerField):** 1.5px ink frame, a pink "답란" label cell, `$` prompt in ink, Nanum Gothic Coding 16px. Focus turns the frame marker black with a soft shadow; the blue focus ring is drawn around the frame, not the bare input (`.framed`). `$` marks a shell command, `>` a Codex session.
 
 ### Navigation
-- Bordered tabs in ink-strong; the active tab is solid marker black (`aria-current="page"`). Mobile: full-width 5-column strip under the brand row.
+- Bordered tabs in ink-strong; the active tab is solid marker black (`aria-current="page"`). Mobile: full-width 7-column strip under the brand row.
 
 ### Oval (signature)
 - Hollow ink outline; filling wipes black left to right via `clip-path` (420ms, expo-out). Wrong picks get an ink slash on ink tint. Reduced motion fills instantly.
