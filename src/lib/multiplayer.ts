@@ -43,6 +43,16 @@ export function pickForMatch<T>(matchId: string, pool: readonly T[]): T {
 }
 
 /**
+ * Match id for a run without a realtime server. Alone there is nobody to share a
+ * slot with, so each run gets its own id, chosen so the question changes.
+ */
+export function soloMatchId<T>(pool: readonly T[], previousId?: string, nowMs: number = Date.now()): string {
+  let n = nowMs;
+  while (previousId && pool.length > 1 && pickForMatch(`s-${n}`, pool) === pickForMatch(previousId, pool)) n++;
+  return `s-${n}`;
+}
+
+/**
  * Room members from presence state. The presence key is the device id, so two
  * tabs on one device collapse into one member (first meta wins).
  */

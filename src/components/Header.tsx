@@ -11,6 +11,8 @@ const NAV: { href: string; label: string }[] = [
   { href: "/coop", label: "코업" },
   { href: "/race", label: "레이스" },
   { href: "/leaderboard", label: "랭킹" },
+  { href: "/brief", label: "지시서" },
+  { href: "/commands", label: "명령어" },
 ];
 
 export default function Header() {
@@ -37,7 +39,7 @@ export default function Header() {
         </div>
 
         <nav
-          className="-mx-4 grid w-[calc(100%+2rem)] grid-cols-5 border-t-[1.5px] border-ink-line sm:mx-0 sm:ml-auto sm:flex sm:w-auto sm:border-t-0"
+          className="-mx-4 grid w-[calc(100%+2rem)] grid-cols-7 border-t-[1.5px] border-ink-line sm:mx-0 sm:ml-auto sm:flex sm:w-auto sm:border-t-0"
           aria-label="주요 메뉴"
         >
           {NAV.map((item) => {
@@ -47,7 +49,7 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center justify-center border-r-[1.5px] border-ink-line px-3 text-[0.85rem] font-bold transition-colors last:border-r-0 sm:border-r-0 sm:border-l-[1.5px] sm:last:border-r-[1.5px] sm:px-4 ${
+                className={`flex min-h-11 items-center justify-center border-r-[1.5px] border-ink-line whitespace-nowrap px-0 text-[0.8rem] font-bold transition-colors last:border-r-0 sm:border-r-0 sm:border-l-[1.5px] sm:last:border-r-[1.5px] sm:px-3 sm:text-[0.85rem] md:px-4 ${
                   active
                     ? "bg-marker text-paper"
                     : "text-ink-strong hover:bg-ink-tint"

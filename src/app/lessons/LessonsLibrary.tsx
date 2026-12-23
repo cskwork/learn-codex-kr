@@ -3,6 +3,9 @@
 import Link from "next/link";
 import type { Lesson } from "@/lib/lessons";
 import { nextLessonSlug } from "@/lib/streak";
+import { parseStored, useStoredRaw } from "@/lib/local-store";
+import { fitDraft, parseDrafts } from "@/lib/records";
+import { KEYS } from "@/lib/storage";
 import { useProgress } from "@/lib/useProgress";
 import { Icon, Oval, TimingTrack, btnPrimary } from "@/components/omr";
 
@@ -12,6 +15,7 @@ export default function LessonsLibrary({ lessons }: Props) {
   const { ready, done } = useProgress();
   const nextSlug = ready ? nextLessonSlug(lessons, done) : lessons[0]?.slug;
   const next = lessons.find((l) => l.slug === nextSlug);
+  const drafts = parseStored(useStoredRaw(KEYS.drafts), parseDrafts);
   const doneCount = lessons.filter((l) => done.has(l.slug)).length;
 
   return (
@@ -30,7 +34,7 @@ export default function LessonsLibrary({ lessons }: Props) {
           </Link>
         ) : (
           <Link href="/daily" className={btnPrimary}>
-            전부 완료 · 오늘의 챌린지
+            모두 완료했습니다. 오늘의 챌린지 풀기
             <Icon name="arrow" />
           </Link>
         )}
@@ -40,6 +44,7 @@ export default function LessonsLibrary({ lessons }: Props) {
         {lessons.map((l) => {
           const isDone = done.has(l.slug);
           const isNext = l.slug === nextSlug;
+          const stoppedAt = fitDraft(drafts[l.slug], l.steps.length).step;
           return (
             <li key={l.slug} className="border-b border-ink-line last:border-b-0">
               <Link
@@ -62,6 +67,11 @@ export default function LessonsLibrary({ lessons }: Props) {
                         {tag}
                       </span>
                     ))}
+                    {stoppedAt > 0 && (
+                      <span className="bg-pen-tint px-1.5 py-px text-[0.85rem] font-bold text-pen">
+                        {stoppedAt + 1} / {l.steps.length}단계에서 멈춤
+                      </span>
+                    )}
                     {isNext && (
                       <span className="bg-marker px-1.5 py-px text-[0.85rem] font-bold text-paper">다음 문항</span>
                     )}

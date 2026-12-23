@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { COOP_CHALLENGES, matchesChallenge, type Challenge } from "@/lib/challenges";
+import AnswerForm from "@/components/AnswerForm";
+import CopyButton from "@/components/CopyButton";
+import { COOP_CHALLENGES, type Challenge } from "@/lib/challenges";
 import { getDeviceId, getDisplayName, setDisplayName } from "@/lib/device-id";
 import { blockImeEnter } from "@/lib/ime";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -19,7 +21,19 @@ import {
   type Member,
   type SolvedEvent,
 } from "@/lib/multiplayer";
-import { AnswerField, Icon, SheetBand, Verdict, backLink, btnPrimary, btnSecondary } from "@/components/omr";
+import {
+  Icon,
+  Notice,
+  PageHeader,
+  RichText,
+  SheetBand,
+  Stamp,
+  Verdict,
+  backLink,
+  btnPrimary,
+  btnSecondary,
+  focusOnMount,
+} from "@/components/omr";
 
 type ChatLine = { from: string; name: string; text: string; at: number };
 type Solved = SolvedEvent;
@@ -28,16 +42,11 @@ export default function CoopRoom() {
   const router = useRouter();
   const search = useSearchParams();
   const roomId = (search?.get("room") ?? "").toUpperCase();
-  const [name, setName] = useState("");
-
-  useEffect(() => {
-    setName(getDisplayName());
-  }, []);
 
   if (!roomId) return <Lobby onCreate={(id) => router.push(`/coop?room=${id}`)} />;
   if (!isSupabaseConfigured()) return <SoloCoop roomId={roomId} />;
 
-  return <Room roomId={roomId} initialName={name} />;
+  return <Room key={roomId} roomId={roomId} />;
 }
 
 function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
@@ -45,191 +54,125 @@ function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
   const live = isSupabaseConfigured();
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <Link href="/" className={backLink}>
-          <Icon name="back" size={15} />홈
-        </Link>
-        <SheetBand left="3교시 · 협업" right="2인 1조" />
-        <h1 className="font-serif text-[2.2rem] font-extrabold tracking-[-0.02em] text-marker sm:text-[2.7rem]">
-          코업 모드
-        </h1>
+      <PageHeader band={{ left: "3교시 · 협업", right: live ? "2인 1조" : "혼자 연습" }} title="코업 모드">
         <p className="text-[0.95rem] text-text-2">
-          친구 1명과 함께 같은 Codex 챌린지를 해결합니다. 방을 만들고 링크를 공유하세요.
+          기능 하나를 추가하는 상황을 규칙 만들기, 계획, 목표, 리뷰 순서로 함께 풉니다.
         </p>
         {!live && <OfflineNotice />}
-      </header>
+      </PageHeader>
 
       <section className="flex flex-col gap-3 border-[1.5px] border-ink bg-paper p-5 sm:p-6">
-        <h2 className="font-serif text-xl font-extrabold text-marker">방 만들기</h2>
-        <p className="text-[0.95rem] text-text-2">5자리 랜덤 방 코드가 생성됩니다. URL을 친구에게 공유하세요.</p>
+        <h2 className="font-serif text-xl font-extrabold text-marker">{live ? "방 만들기" : "혼자 풀기"}</h2>
+        <p className="text-[0.95rem] text-text-2">
+          {live
+            ? "5자리 방 코드가 만들어집니다. 주소를 친구에게 보내면 같은 방에서 만납니다."
+            : `한 상황을 이어서 푸는 문제 ${COOP_CHALLENGES.length}개입니다.`}
+        </p>
         <button onClick={() => onCreate(makeRoomId())} className={`${btnPrimary} self-start`}>
           {live ? "새 방 만들기" : "코업 문제 혼자 풀기"}
           <Icon name="arrow" />
         </button>
       </section>
 
-      <section className="flex flex-col gap-3 border-[1.5px] border-ink bg-paper p-5 sm:p-6">
-        <h2 className="font-serif text-xl font-extrabold text-marker">친구가 만든 방에 들어가기</h2>
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (joinId.length >= 4) onCreate(joinId);
-          }}
-        >
-          <label className="sr-only" htmlFor="room-code">방 코드</label>
-          <input
-            id="room-code"
-            value={joinId}
-            onChange={(e) => setJoinId(normalizeRoomCode(e.target.value))}
-            placeholder="방 코드 (예: A4F2X)"
-            onKeyDown={blockImeEnter}
-            autoCapitalize="characters"
-            autoComplete="off"
-            className="min-h-11 min-w-0 flex-1 border-[1.5px] border-ink bg-paper px-3 font-mono uppercase tracking-[0.2em] text-marker outline-none focus:border-marker"
-          />
-          <button type="submit" disabled={joinId.length < 4} className={btnSecondary}>
-            입장
-          </button>
-        </form>
-      </section>
+      {live && (
+        <section className="flex flex-col gap-3 border-[1.5px] border-ink bg-paper p-5 sm:p-6">
+          <h2 className="font-serif text-xl font-extrabold text-marker">친구가 만든 방에 들어가기</h2>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (joinId.length >= 4) onCreate(joinId);
+            }}
+          >
+            <label className="sr-only" htmlFor="room-code">방 코드</label>
+            <input
+              id="room-code"
+              value={joinId}
+              onChange={(e) => setJoinId(normalizeRoomCode(e.target.value))}
+              placeholder="방 코드 (예: A4F2X)"
+              onKeyDown={blockImeEnter}
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="min-h-11 min-w-0 flex-1 border-[1.5px] border-ink bg-paper px-3 font-mono uppercase tracking-[0.2em] text-marker outline-none focus:border-marker"
+            />
+            <button type="submit" disabled={joinId.length < 4} className={btnSecondary}>
+              입장
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }
 
 function OfflineNotice() {
   return (
-    <div className="flex items-start gap-2 border-[1.5px] border-pen bg-pen-tint px-3 py-2 text-[0.85rem] leading-6 text-pen">
-      <Icon name="info" size={16} className="mt-1" />
-      <span>
-        지금은 실시간 코업 서버가 연결되어 있지 않아요. 같은 코업 문제를 혼자 풀어 볼 수 있고, 진행은 이
-        기기에만 남습니다.
-      </span>
-    </div>
+    <Notice>
+      지금은 친구와 함께 푸는 기능이 꺼져 있습니다. 같은 문제를 혼자 풀어 볼 수 있습니다.
+    </Notice>
   );
 }
 
 /** Offline fallback: work through the co-op challenges alone instead of hitting a dead end. */
 function SoloCoop({ roomId }: { roomId: string }) {
   const [idx, setIdx] = useState(0);
-  const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState<null | { ok: boolean; msg: string }>(null);
+  const total = COOP_CHALLENGES.length;
   const challenge = COOP_CHALLENGES[idx];
-  const isLast = idx === COOP_CHALLENGES.length - 1;
-  const [finished, setFinished] = useState(false);
-
-  function check(e: React.FormEvent) {
-    e.preventDefault();
-    if (!answer.trim()) {
-      setResult({ ok: false, msg: "먼저 답란에 명령을 입력하세요." });
-      return;
-    }
-    setResult(
-      matchesChallenge(challenge, answer)
-        ? { ok: true, msg: challenge.successNote }
-        : { ok: false, msg: challenge.hint }
-    );
-  }
-
-  function next() {
-    if (isLast) {
-      setFinished(true);
-      return;
-    }
-    setIdx((i) => i + 1);
-    setAnswer("");
-    setResult(null);
-  }
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <Link href="/coop" className={backLink}>
-          <Icon name="back" size={15} />코업 로비
-        </Link>
-        <SheetBand left="코업 · 혼자 연습" right={`방 ${roomId}`} />
-        <h1 className="font-serif text-[1.9rem] font-extrabold text-marker">코업 문제 혼자 풀기</h1>
+      <PageHeader
+        back={{ href: "/coop", label: "코업 로비" }}
+        band={{ left: "코업 · 혼자 연습", right: `방 ${roomId.slice(0, 6)}` }}
+        title="코업 문제 혼자 풀기"
+      >
         <OfflineNotice />
-      </header>
+      </PageHeader>
 
-      {finished ? (
-        <section role="status" className="flex flex-col items-start gap-4 border-[1.5px] border-marker bg-paper p-6">
-          <span className="stamp-in inline-flex border-[2.5px] border-ink px-3 py-1 font-serif text-xl font-extrabold text-ink">
-            완료
-          </span>
-          <p className="text-[0.95rem] text-text">코업 문제 {COOP_CHALLENGES.length}개를 모두 풀었어요.</p>
+      {!challenge ? (
+        <section ref={focusOnMount} tabIndex={-1} className="flex flex-col items-start gap-4 outline-none border-[1.5px] border-marker bg-paper p-6">
+          <Stamp>완료</Stamp>
+          <p className="text-[0.95rem] leading-7 text-text">
+            규칙 만들기부터 리뷰까지 {total}단계를 모두 마쳤습니다. 이제 내 작업으로 지시서를 만들어 보세요.
+          </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/race" className={btnPrimary}>
-              레이스로 기록 재기
+            <Link href="/brief" className={btnPrimary}>
+              내 작업 지시서 만들기
               <Icon name="arrow" />
             </Link>
-            <Link href="/lessons" className={btnSecondary}>
-              레슨 보기
-            </Link>
+            <button type="button" onClick={() => setIdx(0)} className={btnSecondary}>
+              처음부터 다시 풀기
+            </button>
           </div>
         </section>
       ) : (
         <section className="flex flex-col gap-4 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="coop-q">
           <p className="font-mono text-[0.85rem] font-bold text-ink-strong">
-            챌린지 {idx + 1} / {COOP_CHALLENGES.length}
+            챌린지 {idx + 1} / {total}
           </p>
           <h2 id="coop-q" className="font-serif text-[1.3rem] font-extrabold leading-snug text-marker sm:text-[1.5rem]">
             {challenge.prompt}
           </h2>
-          <form onSubmit={check} className="flex flex-col gap-3">
-            <AnswerField
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              placeholder="명령을 입력..."
-              aria-label="명령 입력"
-              readOnly={result?.ok === true}
-            />
-            {result && <Verdict ok={result.ok}>{result.msg}</Verdict>}
-            {result?.ok ? (
-              <button type="button" onClick={next} className={`${btnPrimary} self-end`}>
-                {isLast ? "완료" : "다음 챌린지"}
-                <Icon name="arrow" />
-              </button>
-            ) : (
-              <button type="submit" className={`${btnPrimary} self-end`}>
-                실행
-              </button>
-            )}
-          </form>
+          <AnswerForm
+            key={challenge.id}
+            question={challenge}
+            success={challenge.successNote}
+            autoFocus={idx > 0}
+            next={{ label: idx === total - 1 ? "완료" : "다음 챌린지", onClick: () => setIdx(idx + 1) }}
+          />
         </section>
       )}
-
-      <details className="border-[1.5px] border-ink-line px-4 text-[0.85rem] text-text-2">
-        <summary className="min-h-11 cursor-pointer py-3 font-bold text-ink-strong">운영자용: 실시간 코업 켜는 방법</summary>
-        <ol className="mb-3 ml-5 list-decimal space-y-1">
-          <li>
-            <a className="inline-flex min-h-11 items-center underline" href="https://supabase.com" target="_blank" rel="noreferrer">
-              supabase.com
-            </a>{" "}
-            프로젝트 만들기 (무료)
-          </li>
-          <li>SQL Editor에서 <code className="font-mono">supabase/migrations/0001_init.sql</code> 실행</li>
-          <li>
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> /{" "}
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> 를 배포 환경 변수에 추가
-          </li>
-          <li>재배포</li>
-        </ol>
-      </details>
     </div>
   );
 }
 
-function Room({ roomId, initialName }: { roomId: string; initialName: string }) {
+function Room({ roomId }: { roomId: string }) {
   const [members, setMembers] = useState<Member[]>([]);
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [msg, setMsg] = useState("");
-  const [name, setNameLocal] = useState(initialName);
+  const [name, setNameLocal] = useState(getDisplayName);
   const [challengeIdx, setChallengeIdx] = useState(0);
   const [solved, setSolved] = useState<Solved | null>(null);
-  const [answer, setAnswer] = useState("");
-  const [hintShown, setHintShown] = useState(false);
-  const [copied, setCopied] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const me = useMemo(() => getDeviceId(), []);
 
@@ -261,10 +204,11 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
     });
 
     ch.on("broadcast", { event: "next" }, ({ payload }) => {
-      setChallengeIdx((payload as { idx: number }).idx);
+      const { idx } = payload as { idx: number };
+      // A peer on another version of the site may know more challenges than this one.
+      if (!COOP_CHALLENGES[idx]) return;
+      setChallengeIdx(idx);
       setSolved(null);
-      setAnswer("");
-      setHintShown(false);
     });
 
     ch.subscribe(async (status) => {
@@ -297,11 +241,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
     [me, name]
   );
 
-  function attempt() {
-    if (!matchesChallenge(challenge, answer)) {
-      setHintShown(true);
-      return;
-    }
+  function announceSolved() {
     const ch = channelRef.current;
     const payload: Solved = {
       by: me,
@@ -318,8 +258,6 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
     const nextIdx = (challengeIdx + 1) % COOP_CHALLENGES.length;
     setChallengeIdx(nextIdx);
     setSolved(null);
-    setAnswer("");
-    setHintShown(false);
     ch?.send({ type: "broadcast", event: "next", payload: { idx: nextIdx } });
   }
 
@@ -337,18 +275,7 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
           <h1 className="font-serif text-[1.9rem] font-extrabold text-marker">
             방 <span className="font-mono tracking-[0.15em] text-ink">{roomId}</span>
           </h1>
-          <button
-            onClick={() => {
-              navigator.clipboard.writeText(inviteUrl).then(
-                () => setCopied(true),
-                () => setCopied(false)
-              );
-            }}
-            className={btnSecondary}
-          >
-            <Icon name={copied ? "check" : "copy"} size={16} />
-            {copied ? "복사됨!" : "초대 링크 복사"}
-          </button>
+          <CopyButton text={inviteUrl} label="초대 링크 복사" />
         </div>
       </header>
 
@@ -387,35 +314,25 @@ function Room({ roomId, initialName }: { roomId: string; initialName: string }) 
         <h2 id="coop-live-q" className="font-serif text-[1.3rem] font-extrabold leading-snug text-marker">
           {challenge.prompt}
         </h2>
-        {hintShown && !solved && <Verdict ok={false}>{challenge.hint}</Verdict>}
         {solved ? (
           <div className="flex flex-col gap-3">
-            <Verdict ok>
-              <strong>{solved.name}</strong> 님이 정답을 맞췄어요! · {challenge.successNote}
-            </Verdict>
+            <div role="status">
+              <Verdict ok>
+                <strong>{solved.name}</strong> 님이 정답을 맞혔습니다. <RichText text={challenge.successNote} />
+              </Verdict>
+            </div>
             <button onClick={next} className={`${btnPrimary} self-start`}>
               다음 챌린지
               <Icon name="arrow" />
             </button>
           </div>
         ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              attempt();
-            }}
-            className="flex flex-col gap-3"
-          >
-            <AnswerField
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              placeholder="명령을 입력..."
-              aria-label="명령 입력"
-            />
-            <button type="submit" className={`${btnPrimary} self-end`}>
-              실행
-            </button>
-          </form>
+          <AnswerForm
+            key={challenge.id}
+            question={challenge}
+            success={challenge.successNote}
+            onSolved={announceSolved}
+          />
         )}
       </section>
 

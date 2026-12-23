@@ -1,53 +1,38 @@
 "use client";
 
 import { getDeviceId, getDisplayName } from "./device-id";
-import { getSupabase, isSupabaseConfigured } from "./supabase";
-import { EMPTY_STREAK, advanceStreak, kstDay, liveStreak, type StreakState } from "./streak";
+import { readJson, writeJson } from "./local-store";
+import {
+  parseDaily,
+  parseDrafts,
+  parseProgress,
+  parseScores,
+  parseStreak,
+  type DailyRecord,
+  type LessonDraft,
+  type RaceScore,
+} from "./records";
+import { advanceStreak, kstDay } from "./streak";
+import { getSupabase } from "./supabase";
 
-export type { StreakState };
-
-/** Fired on window whenever local progress or streak changes, so badges can refresh. */
-export const PROGRESS_EVENT = "lck:progress";
-
-const PROGRESS_KEY = "lck.progress";
-const STREAK_KEY = "lck.streak";
-const SCORES_KEY = "lck.scores";
-
-export type LessonProgress = {
-  slug: string;
-  completedAt: string;
-  durationSec: number;
-};
-
-export type RaceScore = {
-  matchId: string;
-  lessonSlug: string;
-  timeMs: number;
-  finishedAt: string;
-};
-
-export function getProgress(): LessonProgress[] {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
+export const KEYS = {
+  progress: "lck.progress",
+  streak: "lck.streak",
+  scores: "lck.scores",
+  daily: "lck.daily",
+  drafts: "lck.lesson-drafts",
+  brief: "lck.brief",
+} as const;
 
 export function markLessonComplete(slug: string, durationSec: number): void {
-  if (typeof window === "undefined") return;
-  const all = getProgress().filter((p) => p.slug !== slug);
-  all.push({ slug, completedAt: new Date().toISOString(), durationSec });
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
+  const others = readJson(KEYS.progress, parseProgress).filter((p) => p.slug !== slug);
+  writeJson(KEYS.progress, [...others, { slug, completedAt: new Date().toISOString(), durationSec }]);
   recordLearningDay();
-  window.dispatchEvent(new Event(PROGRESS_EVENT));
-  // Best-effort cloud sync — never block UI on this.
+  // Best-effort cloud sync: never block UI on this.
   syncLessonToCloud(slug, durationSec).catch(() => {});
 }
 
 async function syncLessonToCloud(slug: string, durationSec: number): Promise<void> {
-  if (!isSupabaseConfigured()) return;
   const sb = getSupabase();
   if (!sb) return;
   await sb.from("lesson_progress").upsert(
@@ -62,52 +47,50 @@ async function syncLessonToCloud(slug: string, durationSec: number): Promise<voi
   );
 }
 
-export function getStreak(): StreakState {
-  if (typeof window === "undefined") return EMPTY_STREAK;
-  try {
-    const raw = window.localStorage.getItem(STREAK_KEY);
-    return raw ? { ...EMPTY_STREAK, ...JSON.parse(raw) } : EMPTY_STREAK;
-  } catch {
-    return EMPTY_STREAK;
-  }
-}
-
-/** Current streak as of today (KST); 0 once a day has been skipped. */
-export function getLiveStreak(): { current: number; best: number } {
-  const s = getStreak();
-  return { current: liveStreak(s, kstDay()), best: s.best };
+/** Remember where an unfinished lesson stopped; `null` forgets it. */
+export function saveLessonDraft(slug: string, draft: LessonDraft | null): void {
+  const drafts = readJson(KEYS.drafts, parseDrafts);
+  if (draft) drafts[slug] = draft;
+  else delete drafts[slug];
+  writeJson(KEYS.drafts, drafts);
 }
 
 /**
  * Count today (KST) as a learning day. Called for finished lessons and for the
  * daily challenge, so "스트릭" means what the daily page says it means.
  */
-export function recordLearningDay(): void {
-  if (typeof window === "undefined") return;
-  const next = advanceStreak(getStreak(), kstDay());
-  window.localStorage.setItem(STREAK_KEY, JSON.stringify(next));
-  window.dispatchEvent(new Event(PROGRESS_EVENT));
+function recordLearningDay(): void {
+  writeJson(KEYS.streak, advanceStreak(readJson(KEYS.streak, parseStreak), kstDay()));
 }
 
-export function getRaceScores(): RaceScore[] {
-  if (typeof window === "undefined") return [];
-  try {
-    return JSON.parse(window.localStorage.getItem(SCORES_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
+/** Keeps the first result of a day; solving again in another tab does not replace it. */
+export function recordDaily(record: DailyRecord): void {
+  if (readJson(KEYS.daily, parseDaily)?.day === record.day) return;
+  writeJson(KEYS.daily, record);
+  recordLearningDay();
+  syncDailyToCloud(record).catch(() => {});
+}
+
+async function syncDailyToCloud(record: DailyRecord): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) return;
+  await sb.from("daily_challenge_completions").upsert(
+    {
+      device_id: getDeviceId(),
+      display_name: getDisplayName(),
+      challenge_day: record.day,
+      time_ms: record.timeMs,
+    },
+    { onConflict: "device_id,challenge_day" }
+  );
 }
 
 export function recordRaceScore(score: RaceScore): void {
-  if (typeof window === "undefined") return;
-  const all = getRaceScores();
-  all.push(score);
-  window.localStorage.setItem(SCORES_KEY, JSON.stringify(all.slice(-100)));
+  writeJson(KEYS.scores, [...readJson(KEYS.scores, parseScores), score].slice(-100));
   syncRaceToCloud(score).catch(() => {});
 }
 
 async function syncRaceToCloud(score: RaceScore): Promise<void> {
-  if (!isSupabaseConfigured()) return;
   const sb = getSupabase();
   if (!sb) return;
   await sb.from("race_scores").insert({

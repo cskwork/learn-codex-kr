@@ -2,7 +2,7 @@ import DailyChallenge from "./DailyChallenge";
 
 export const metadata = {
   title: "오늘의 챌린지",
-  description: "매일 새로 열리는 5분짜리 Codex 챌린지. 스트릭을 이어 가세요.",
+  description: "매일 한 문제씩 Codex CLI 명령을 연습합니다.",
 };
 
 export default function DailyPage() {
