@@ -104,7 +104,7 @@ export default function RootLayout({
               >
                 GitHub
               </a>{" "}
-              · 회원가입 없이 학습 가능 · 모바일 친화
+              · 회원가입 없이 휴대폰에서도 학습 가능
             </span>
           </div>
         </footer>

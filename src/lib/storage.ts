@@ -1,10 +1,11 @@
 "use client";
 
 import { getDeviceId, getDisplayName } from "./device-id";
-import { readJson, writeJson } from "./local-store";
+import { readJson, removeRaw, writeJson } from "./local-store";
 import {
   parseDaily,
   parseDrafts,
+  parseDrills,
   parseProgress,
   parseScores,
   parseStreak,
@@ -21,8 +22,16 @@ export const KEYS = {
   scores: "lck.scores",
   daily: "lck.daily",
   drafts: "lck.lesson-drafts",
+  drills: "lck.drills",
   brief: "lck.brief",
 } as const;
+
+/** Everything "기록 처음으로 되돌리기" removes. The written brief, the name and the device id stay. */
+export const RECORD_KEYS = Object.values(KEYS).filter((key) => key !== KEYS.brief);
+
+export function resetRecords(): void {
+  removeRaw(RECORD_KEYS);
+}
 
 export function markLessonComplete(slug: string, durationSec: number): void {
   const others = readJson(KEYS.progress, parseProgress).filter((p) => p.slug !== slug);
@@ -53,6 +62,12 @@ export function saveLessonDraft(slug: string, draft: LessonDraft | null): void {
   if (draft) drafts[slug] = draft;
   else delete drafts[slug];
   writeJson(KEYS.drafts, drafts);
+}
+
+/** Remember that this command was answered correctly in /practice. */
+export function markDrillSolved(slug: string): void {
+  const solved = readJson(KEYS.drills, parseDrills);
+  if (!solved.includes(slug)) writeJson(KEYS.drills, [...solved, slug]);
 }
 
 /**

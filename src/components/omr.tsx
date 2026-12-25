@@ -9,11 +9,17 @@ export function focusOnMount(el: HTMLElement | null): void {
   el?.focus({ preventScroll: true });
 }
 
+/** The second tap of a double tap must not press the button that has just appeared under the finger. */
+export const DOUBLE_TAP_MS = 350;
+
 export const btnPrimary =
   "inline-flex min-h-12 items-center justify-center gap-2 bg-marker px-5 py-2.5 text-sm font-bold text-paper transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:bg-ink-strong hover:shadow-[0_6px_14px_-6px_rgba(163,22,63,0.55)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-40";
 
 export const btnSecondary =
   "inline-flex min-h-11 items-center justify-center gap-2 border-[1.5px] border-ink bg-paper px-5 py-2.5 text-sm font-bold text-ink-strong transition-colors duration-200 hover:bg-ink-tint disabled:pointer-events-none disabled:opacity-40";
+
+export const quietButton =
+  "inline-flex min-h-11 items-center gap-1.5 text-[0.9rem] font-bold text-ink-strong underline-offset-4 hover:underline";
 
 export const backLink =
   "inline-flex min-h-11 items-center gap-1.5 text-sm text-text-2 underline-offset-4 hover:text-ink-strong hover:underline";
@@ -142,6 +148,19 @@ export function RichText({ text }: { text: string }) {
   );
 }
 
+/** The word that carries a verdict, so it never depends on colour alone. */
+export function VerdictBadge({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={`mt-0.5 inline-flex h-6 min-w-12 flex-none items-center justify-center px-1.5 font-mono text-[0.85rem] font-bold ${
+        ok ? "bg-marker text-paper" : "border border-pen bg-paper text-pen"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
 /** 판독 결과: machine-read verdict. Render it inside a mounted `role="status"` region. */
 export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
@@ -150,13 +169,7 @@ export function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) 
         ok ? "border-marker bg-paper text-text" : "border-pen bg-pen-tint text-pen"
       }`}
     >
-      <span
-        className={`mt-0.5 inline-flex h-6 min-w-12 flex-none items-center justify-center px-1.5 font-mono text-[0.85rem] font-bold ${
-          ok ? "bg-marker text-paper" : "border border-pen text-pen"
-        }`}
-      >
-        {ok ? "정답" : "힌트"}
-      </span>
+      <VerdictBadge ok={ok}>{ok ? "정답" : "힌트"}</VerdictBadge>
       <span className="min-w-0 pt-0.5">{children}</span>
     </div>
   );
@@ -240,7 +253,7 @@ export function PageHeader({
         {back.label}
       </Link>
       <SheetBand {...band} />
-      <h1 className="font-serif text-[2.2rem] font-extrabold tracking-[-0.02em] text-marker sm:text-[2.7rem]">{title}</h1>
+      <h1 className="font-serif text-[2.1rem] font-extrabold leading-tight tracking-[-0.02em] text-marker sm:text-[2.7rem]">{title}</h1>
       {children}
     </header>
   );

@@ -39,12 +39,16 @@ co-op and race loops so people come back. **(inferred)**
   (`/diff`, `/review`, running tests),
   real-world cycle. Step kinds: intro, prompt, choice, terminal, summary.
 - Task brief builder (`/brief`) and searchable command reference (`/commands`),
-  both local to the browser.
+  both local to the browser. Every catalogued command has one practice question
+  (`/practice?c=model`, data in `src/lib/drills.ts`), linked from the reference.
+  Solved ones are remembered in the browser and shown in the list and records.
 - Daily challenge (KST day rotation), streak, race (1-minute match slots),
   co-op rooms (5-char code), weekly leaderboard.
 - Progress lives in `localStorage` per device; Supabase (optional) adds cloud
   sync, realtime presence, co-op and race. Production on Vercel currently has
-  **no** Supabase variables, so realtime features run in their offline modes.
+  **no** Supabase variables, so realtime features run in their offline modes and
+  carry names for what they do alone (`src/lib/modes.ts`). Records can be reset
+  from the lesson list and the record page; the task brief is kept.
 
 ## Capabilities and Constraints
 

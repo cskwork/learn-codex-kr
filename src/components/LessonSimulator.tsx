@@ -4,25 +4,26 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons";
 import { parseStored, useStoredRaw } from "@/lib/local-store";
-import { fitDraft, parseDrafts } from "@/lib/records";
+import { fitDraft, parseDrafts, parseProgress } from "@/lib/records";
 import { KEYS, markLessonComplete, saveLessonDraft } from "@/lib/storage";
-import LessonStepView from "./LessonStepView";
+import LessonStepView, { KIND_LABEL } from "./LessonStepView";
 import ShareButton from "./ShareButton";
-import { Icon, Notice, Oval, SheetBand, Stamp, TimingTrack, backLink, btnPrimary, btnSecondary } from "./omr";
+import { Icon, Notice, RichText, SheetBand, Stamp, TimingTrack, backLink, btnPrimary, btnSecondary, quietButton } from "./omr";
 
 type NextLesson = { slug: string; title: string } | null;
 type Props = { lesson: Lesson; nextLesson?: NextLesson };
 
-const quietButton =
-  "inline-flex min-h-11 items-center gap-1.5 text-[0.9rem] font-bold text-ink-strong underline-offset-4 hover:underline";
-
 export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
   const total = lesson.steps.length;
   const drafts = useStoredRaw(KEYS.drafts);
-  const saved = fitDraft(parseStored(drafts, parseDrafts)[lesson.slug], total);
+  const draft = parseStored(drafts, parseDrafts)[lesson.slug];
+  const saved = fitDraft(draft, total);
+  const record = parseStored(useStoredRaw(KEYS.progress), parseProgress).find((p) => p.slug === lesson.slug);
   // The saved place decides the step until the learner moves in this tab.
   const [moved, setMoved] = useState<{ step: number; reached: number } | null>(null);
-  const [done, setDone] = useState(false);
+  const [justDone, setJustDone] = useState(false);
+  // A finished lesson opens on its result, unless the learner is solving it again.
+  const done = justDone || (!moved && !draft && record !== undefined);
   const { step: stepIdx, reached } = moved ?? saved;
   const resumed = !moved && stepIdx > 0;
 
@@ -38,7 +39,7 @@ export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
 
   // Move focus with the step so keyboard and screen-reader users land on the new question.
   useEffect(() => {
-    if (moved && lesson.steps[moved.step].kind !== "prompt") headingRef.current?.focus();
+    if (moved && lesson.steps[moved.step].kind !== "prompt") headingRef.current?.focus({ preventScroll: true });
   }, [moved, lesson.steps]);
 
   function elapsedSec(): number {
@@ -50,13 +51,16 @@ export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
     const place = { step: target, reached: Math.max(reached, target) };
     saveLessonDraft(lesson.slug, { ...place, elapsedSec: elapsedSec() });
     setMoved(place);
+    window.scrollTo({ top: 0 });
   }
 
   function restart() {
     saveLessonDraft(lesson.slug, null);
     earlierSec.current = 0;
     openedAt.current = Date.now();
+    setJustDone(false);
     setMoved({ step: 0, reached: 0 });
+    window.scrollTo({ top: 0 });
   }
 
   function next() {
@@ -69,24 +73,39 @@ export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
     saveLessonDraft(lesson.slug, null);
     // Hold the last step here: without a draft the saved place is step 0 again.
     setMoved({ step: stepIdx, reached });
-    setDone(true);
+    setJustDone(true);
     window.scrollTo({ top: 0 });
   }
 
   const answered = stepIdx < reached;
+  // From the second step on the question comes first, so the header shrinks to one line.
+  const compact = done || stepIdx > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-24 pt-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
       <header className="flex flex-col gap-3">
-        <Link href="/lessons" className={backLink}>
-          <Icon name="back" size={15} />
-          레슨 라이브러리
-        </Link>
-        <SheetBand left={`문항 ${String(lesson.order).padStart(2, "0")}`} right={`예상 ${lesson.estMinutes}분`} />
-        <h1 className="font-serif text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-marker sm:text-[2.4rem]">
-          {lesson.title}
-        </h1>
-        <p className="text-[0.95rem] text-text-2">{lesson.subtitle}</p>
+        {compact ? (
+          <div className="flex items-center gap-2 border-b-[1.5px] border-ink pb-2">
+            <Link href="/lessons" className={`${backLink} -ml-2 min-w-11 flex-none justify-center`} aria-label="레슨 라이브러리로 돌아가기">
+              <Icon name="back" size={18} />
+            </Link>
+            <h1 className="min-w-0 font-serif text-[1.1rem] font-extrabold leading-snug text-marker sm:text-[1.25rem]">
+              {lesson.title}
+            </h1>
+          </div>
+        ) : (
+          <>
+            <Link href="/lessons" className={backLink}>
+              <Icon name="back" size={15} />
+              레슨 라이브러리
+            </Link>
+            <SheetBand left={`문항 ${String(lesson.order).padStart(2, "0")}`} right={`예상 ${lesson.estMinutes}분`} />
+            <h1 className="font-serif text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-marker sm:text-[2.4rem]">
+              {lesson.title}
+            </h1>
+            <p className="text-[0.95rem] text-text-2">{lesson.subtitle}</p>
+          </>
+        )}
         <div
           role="progressbar"
           aria-label="레슨 진행"
@@ -98,13 +117,19 @@ export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
         >
           <TimingTrack total={total} done={done ? total : stepIdx} current={done ? undefined : stepIdx} className="flex-1" />
           <span className="font-mono text-[0.85rem] tabular-nums text-text-2">
+            <span className="mr-2 font-sans font-bold text-ink-strong">{done ? "완료" : KIND_LABEL[step.kind]}</span>
             {done ? total : stepIdx + 1} / {total}
           </span>
         </div>
       </header>
 
       {done ? (
-        <CompletionScreen lesson={lesson} nextLesson={nextLesson} />
+        <CompletionScreen
+          lesson={lesson}
+          nextLesson={nextLesson}
+          finishedAt={justDone ? null : (record?.completedAt ?? "")}
+          onRestart={restart}
+        />
       ) : (
         <>
           {resumed && (
@@ -154,28 +179,40 @@ export default function LessonSimulator({ lesson, nextLesson = null }: Props) {
   );
 }
 
-function CompletionScreen({ lesson, nextLesson }: { lesson: Lesson; nextLesson: NextLesson }) {
+const FINISHED_ON = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" });
+
+type CompletionProps = {
+  lesson: Lesson;
+  nextLesson: NextLesson;
+  /** null right after finishing; the saved time (may be "") when the lesson is opened again. */
+  finishedAt: string | null;
+  onRestart: () => void;
+};
+
+function CompletionScreen({ lesson, nextLesson, finishedAt, onRestart }: CompletionProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
+  const reopened = finishedAt !== null;
+  useEffect(() => {
+    if (!reopened) titleRef.current?.focus({ preventScroll: true });
+  }, [reopened]);
+  const day = finishedAt && !Number.isNaN(Date.parse(finishedAt)) ? FINISHED_ON.format(new Date(finishedAt)) : null;
+  const summary = lesson.steps.find((s) => s.kind === "summary");
 
   return (
     <section
-      className="flex flex-col gap-6 border-[1.5px] border-marker bg-paper p-6 sm:p-8"
+      className="flex flex-col gap-6 border-[1.5px] border-marker bg-paper p-5 sm:p-8"
       aria-labelledby="done-title"
     >
       <div className="flex items-center gap-4">
         <Stamp>완료</Stamp>
-        <div>
-          <h2 id="done-title" ref={titleRef} tabIndex={-1} className="font-serif text-2xl font-extrabold text-marker outline-none">
-            레슨을 마쳤습니다
+        <div className="min-w-0">
+          <h2 id="done-title" ref={titleRef} tabIndex={-1} className="font-serif text-[1.45rem] font-extrabold leading-snug text-marker outline-none sm:text-[1.7rem]">
+            {reopened ? "이미 끝낸 레슨입니다" : "레슨을 마쳤습니다"}
           </h2>
-          <p className="mt-1 text-[0.95rem] text-text-2">완료 기록을 이 브라우저에 남겼습니다.</p>
+          <p className="mt-1 text-[0.95rem] text-text-2">
+            {day ? `${day}에 끝낸 기록이 이 브라우저에 남아 있습니다.` : "완료 기록이 이 브라우저에 남아 있습니다."}
+          </p>
         </div>
-      </div>
-      <div className="flex gap-1.5" aria-hidden>
-        {lesson.steps.map((s) => (
-          <Oval key={s.title} size={20} filled />
-        ))}
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {nextLesson ? (
@@ -189,11 +226,23 @@ function CompletionScreen({ lesson, nextLesson }: { lesson: Lesson; nextLesson: 
             <Icon name="arrow" />
           </Link>
         )}
-        <Link href="/lessons" className={btnSecondary}>
-          다른 레슨 보기
-        </Link>
-        <ShareButton text={`codex-tutorial에서 '${lesson.title}' 레슨을 끝냈어요!`} className={btnSecondary} />
+        <button type="button" onClick={onRestart} className={btnSecondary}>
+          다시 풀기
+        </button>
+        {!reopened && <ShareButton text={`codex-tutorial에서 '${lesson.title}' 레슨을 끝냈어요!`} className={btnSecondary} />}
       </div>
+      {reopened && summary && (
+        <div className="border-t-[1.5px] border-ink pt-5">
+          <h3 className="font-serif text-[1.15rem] font-extrabold text-marker">이 레슨에서 익힌 것</h3>
+          <ul className="mt-2 flex flex-col divide-y divide-ink-line">
+            {summary.bullets.map((b) => (
+              <li key={b} className="py-2.5 text-[0.95rem] leading-7 text-text">
+                <RichText text={b} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

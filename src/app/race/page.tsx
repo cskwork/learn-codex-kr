@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import { RACE } from "@/lib/modes";
 import RaceMode from "./RaceMode";
 
 export const metadata = {
-  title: "레이스 모드",
-  description: "상황에 맞는 Codex 명령을 얼마나 빨리 떠올리는지 시간을 잽니다.",
+  title: RACE.title,
+  description: RACE.desc,
 };
 
 export default function RacePage() {

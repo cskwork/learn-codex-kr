@@ -13,6 +13,7 @@ learn-codex-kr는 Next.js 16 App Router를 `output: "export"`로 빌드한 **정
 | 명령어 사전 | `src/lib/commands.ts`, `src/app/commands` | 명령 목록의 유일한 출처. 검색·예시 복사·공식 문서 링크 |
 | 챌린지 | `src/lib/challenges.ts` | 코업 4개·레이스 9개 챌린지, `getDailyChallenge`(KST 날짜로 결정). 날짜는 정적 HTML에 넣지 않고 브라우저에서 계산(`useKstDay`) |
 | 멀티플레이 규칙 | `src/lib/multiplayer.ts` | 방 코드, 1분 매치 슬롯, 매치별 문제 선택, presence → 참가자/순위, 채팅 제한, `acceptSolved`. React·Supabase 의존 없음 |
+| 명령 연습 | `src/app/practice/Practice.tsx`, `src/lib/drills.ts` | 사전의 명령마다 한 문제(`?c=model`). 레이스·코업에 있는 문제는 다시 쓰고 나머지만 새로 둠. 맞힌 명령은 `lck.drills`에 남아 연습 목록과 ‘내 기록’에 보임 |
 | 코업 | `src/app/coop/CoopRoom.tsx` | 로비 → 방(`?room=CODE`). Supabase 없으면 `SoloCoop` |
 | 레이스 | `src/app/race/RaceMode.tsx` | 로비 → 매치(`?match=r-<분>`). Supabase 없으면 `SoloRace` |
 | 동접자 | `src/components/PresenceBadge.tsx` | `lck:global` presence 키 수. Supabase 없으면 아무것도 표시하지 않음(추정값을 지어내지 않음) |

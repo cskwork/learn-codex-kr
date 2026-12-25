@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { COOP_CHALLENGES, RACE_CHALLENGES, getDailyChallenge } from "./challenges.ts";
 import { COMMANDS, isSlashCommand } from "./commands.ts";
+import { DRILLS, drillAfter, findDrill, lessonForCommand } from "./drills.ts";
 import { gradeAnswer } from "./grade.ts";
 import { allLessons } from "./lessons.ts";
 
@@ -11,6 +12,7 @@ const questions = [
     l.steps.flatMap((s) => (s.kind === "prompt" ? [{ ...s, where: `${l.slug}: ${s.title}` }] : []))
   ),
   ...challenges.map((c) => ({ ...c, where: c.id })),
+  ...DRILLS.map((d) => ({ ...d, where: `drill ${d.slug}` })),
 ];
 
 test("every question accepts the answer it shows, and its first hint does not give it away", () => {
@@ -21,7 +23,7 @@ test("every question accepts the answer it shows, and its first hint does not gi
 });
 
 test("lessons and challenges only mention slash commands that Codex CLI has", () => {
-  const text = JSON.stringify([allLessons, challenges]);
+  const text = JSON.stringify([allLessons, challenges, DRILLS]);
   const mentioned = new Set([...text.matchAll(/(?<![\w./~])\/([a-z][a-z-]+)(?![\w/.])/g)].map((m) => m[1]));
   assert.ok(mentioned.size >= 8, "the scan found the commands");
   for (const name of mentioned) assert.ok(isSlashCommand(name), `/${name} is not a Codex CLI command`);
@@ -47,4 +49,22 @@ test("the daily challenge is fixed for a day and changes the next day", () => {
     return getDailyChallenge(day).id;
   });
   assert.equal(new Set(month).size, challenges.length);
+});
+
+test("every catalogued command has its own practice question that asks for that command", () => {
+  assert.deepEqual(DRILLS.map((d) => d.command.name), COMMANDS.map((c) => c.name));
+  assert.equal(new Set(DRILLS.map((d) => d.slug)).size, DRILLS.length);
+  for (const d of DRILLS) {
+    assert.ok(d.answer === d.command.name || d.answer.startsWith(`${d.command.name} `), d.slug);
+    assert.equal(findDrill(d.slug), d);
+    assert.match(d.slug, /^[a-z-]+$/);
+  }
+  assert.equal(findDrill("none"), undefined);
+  assert.equal(drillAfter(DRILLS.at(-1)!.slug), DRILLS[0]);
+});
+
+test("a command leads to the first lesson that asks for it", () => {
+  assert.equal(lessonForCommand("/plan")?.slug, "plan");
+  assert.equal(lessonForCommand("/diff")?.slug, "verify");
+  assert.equal(lessonForCommand("/model"), undefined);
 });

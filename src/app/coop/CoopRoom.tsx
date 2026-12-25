@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import AnswerForm from "@/components/AnswerForm";
 import CopyButton from "@/components/CopyButton";
+import { COOP } from "@/lib/modes";
 import { COOP_CHALLENGES, type Challenge } from "@/lib/challenges";
 import { getDeviceId, getDisplayName, setDisplayName } from "@/lib/device-id";
 import { blockImeEnter } from "@/lib/ime";
@@ -23,7 +24,6 @@ import {
 } from "@/lib/multiplayer";
 import {
   Icon,
-  Notice,
   PageHeader,
   RichText,
   SheetBand,
@@ -44,7 +44,7 @@ export default function CoopRoom() {
   const roomId = (search?.get("room") ?? "").toUpperCase();
 
   if (!roomId) return <Lobby onCreate={(id) => router.push(`/coop?room=${id}`)} />;
-  if (!isSupabaseConfigured()) return <SoloCoop roomId={roomId} />;
+  if (!isSupabaseConfigured()) return <SoloCoop />;
 
   return <Room key={roomId} roomId={roomId} />;
 }
@@ -54,22 +54,23 @@ function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
   const live = isSupabaseConfigured();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader band={{ left: "3교시 · 협업", right: live ? "2인 1조" : "혼자 연습" }} title="코업 모드">
-        <p className="text-[0.95rem] text-text-2">
-          기능 하나를 추가하는 상황을 규칙 만들기, 계획, 목표, 리뷰 순서로 함께 풉니다.
-        </p>
-        {!live && <OfflineNotice />}
+      <PageHeader
+        back={{ href: "/practice", label: "명령 연습" }}
+        band={{ left: "3교시 · 연습", right: live ? "2인 1조" : `${COOP_CHALLENGES.length}문항` }}
+        title={COOP.title}
+      >
+        <p className="text-[0.95rem] leading-7 text-text-2">{COOP.desc}</p>
       </PageHeader>
 
       <section className="flex flex-col gap-3 border-[1.5px] border-ink bg-paper p-5 sm:p-6">
-        <h2 className="font-serif text-xl font-extrabold text-marker">{live ? "방 만들기" : "혼자 풀기"}</h2>
+        <h2 className="font-serif text-xl font-extrabold text-marker">{live ? "방 만들기" : "AGENTS.md 만들기부터 리뷰까지"}</h2>
         <p className="text-[0.95rem] text-text-2">
           {live
             ? "5자리 방 코드가 만들어집니다. 주소를 친구에게 보내면 같은 방에서 만납니다."
-            : `한 상황을 이어서 푸는 문제 ${COOP_CHALLENGES.length}개입니다.`}
+            : `검색 기능을 추가하는 상황을 문제 ${COOP_CHALLENGES.length}개로 이어서 풉니다. 규칙, 계획, 목표, 리뷰 순서입니다.`}
         </p>
         <button onClick={() => onCreate(makeRoomId())} className={`${btnPrimary} self-start`}>
-          {live ? "새 방 만들기" : "코업 문제 혼자 풀기"}
+          {live ? "새 방 만들기" : "첫 문제 풀기"}
           <Icon name="arrow" />
         </button>
       </section>
@@ -105,16 +106,8 @@ function Lobby({ onCreate }: { onCreate: (id: string) => void }) {
   );
 }
 
-function OfflineNotice() {
-  return (
-    <Notice>
-      지금은 친구와 함께 푸는 기능이 꺼져 있습니다. 같은 문제를 혼자 풀어 볼 수 있습니다.
-    </Notice>
-  );
-}
-
 /** Offline fallback: work through the co-op challenges alone instead of hitting a dead end. */
-function SoloCoop({ roomId }: { roomId: string }) {
+function SoloCoop() {
   const [idx, setIdx] = useState(0);
   const total = COOP_CHALLENGES.length;
   const challenge = COOP_CHALLENGES[idx];
@@ -122,12 +115,10 @@ function SoloCoop({ roomId }: { roomId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        back={{ href: "/coop", label: "코업 로비" }}
-        band={{ left: "코업 · 혼자 연습", right: `방 ${roomId.slice(0, 6)}` }}
-        title="코업 문제 혼자 풀기"
-      >
-        <OfflineNotice />
-      </PageHeader>
+        back={{ href: "/practice", label: "명령 연습" }}
+        band={{ left: "3교시 · 연습", right: challenge ? `${idx + 1} / ${total}` : "완료" }}
+        title={COOP.title}
+      />
 
       {!challenge ? (
         <section ref={focusOnMount} tabIndex={-1} className="flex flex-col items-start gap-4 outline-none border-[1.5px] border-marker bg-paper p-6">
@@ -147,9 +138,6 @@ function SoloCoop({ roomId }: { roomId: string }) {
         </section>
       ) : (
         <section className="flex flex-col gap-4 border-[1.5px] border-ink bg-paper p-5 sm:p-7" aria-labelledby="coop-q">
-          <p className="font-mono text-[0.85rem] font-bold text-ink-strong">
-            챌린지 {idx + 1} / {total}
-          </p>
           <h2 id="coop-q" className="font-serif text-[1.3rem] font-extrabold leading-snug text-marker sm:text-[1.5rem]">
             {challenge.prompt}
           </h2>
@@ -158,7 +146,7 @@ function SoloCoop({ roomId }: { roomId: string }) {
             question={challenge}
             success={challenge.successNote}
             autoFocus={idx > 0}
-            next={{ label: idx === total - 1 ? "완료" : "다음 챌린지", onClick: () => setIdx(idx + 1) }}
+            next={{ label: idx === total - 1 ? "완료" : "다음 문제", onClick: () => setIdx(idx + 1) }}
           />
         </section>
       )}

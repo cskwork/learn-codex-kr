@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  describeRecords,
   fitDraft,
   parseDaily,
   parseDrafts,
+  parseDrills,
   parseProgress,
   parseScores,
   parseStreak,
@@ -19,6 +21,7 @@ test("damaged saved data never throws and becomes empty", () => {
     assert.deepEqual(parseScores(bad), []);
     assert.deepEqual(parseStreak(bad), EMPTY_STREAK);
     assert.equal(parseDaily(bad), null);
+    assert.deepEqual(parseDrills(bad), []);
     assert.equal(fitDraft(parseDrafts(bad)["intro"], 5).step, 0);
   }
 });
@@ -58,4 +61,20 @@ test("weeklyScores keeps seven days, drops bad dates and sorts by time", () => {
     now
   );
   assert.deepEqual(kept.map((s) => s.timeMs), [300, 900]);
+});
+
+test("describeRecords lists exactly what is saved, and nothing for a new visitor", () => {
+  const empty = { progress: [], drafts: {}, streak: EMPTY_STREAK, daily: null, scores: [], drills: [] };
+  assert.deepEqual(describeRecords(empty), []);
+  assert.deepEqual(
+    describeRecords({
+      ...empty,
+      progress: parseProgress([{ slug: "intro" }, { slug: "plan" }]),
+      drafts: parseDrafts({ goal: { step: 2, reached: 2, elapsedSec: 1 } }),
+      streak: { current: 1, lastDay: "2026-12-20", best: 4 },
+    }),
+    ["완료한 레슨 2개", "도중에 멈춘 레슨 1개", "연속 학습일 (최고 4일)"]
+  );
+  // One solved practice question is a record too, so the reset button appears for it.
+  assert.deepEqual(describeRecords({ ...empty, drills: parseDrills(["model", "model", 3]) }), ["연습에서 맞힌 명령 1개"]);
 });

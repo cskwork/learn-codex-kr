@@ -97,8 +97,8 @@ function Result({ record, answer, note, takeFocus }: ResultProps) {
         <strong className="font-mono text-marker">{streak}</strong>일 연속으로 학습했습니다. 내일 새 문제가 열립니다.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/race" className={btnPrimary}>
-          다른 문제 더 풀기
+        <Link href="/practice" className={btnPrimary}>
+          다른 명령 연습하기
           <Icon name="arrow" />
         </Link>
         <ShareButton text={`codex-tutorial 오늘의 챌린지를 ${seconds}초에 완료! ${streak}일 연속 학습 중.`} />

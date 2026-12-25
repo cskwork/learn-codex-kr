@@ -1,8 +1,9 @@
+import { RECORDS } from "@/lib/modes";
 import Leaderboard from "./Leaderboard";
 
 export const metadata = {
-  title: "주간 리더보드",
-  description: "최근 7일 동안의 레이스 기록을 확인합니다.",
+  title: RECORDS.title,
+  description: RECORDS.desc,
 };
 
 export default function LeaderboardPage() {

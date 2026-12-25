@@ -42,9 +42,15 @@
 html {
   font-size: 17px;
   color-scheme: light;
-  /* Keep focused fields clear of the sticky header (two rows on a phone). */
-  scroll-padding-top: 7rem;
+  /* The header sticks from 640px up; keep focused fields clear of it there. */
+  scroll-padding-block: 1rem;
   scrollbar-color: var(--ink-line) var(--paper);
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 5rem;
+  }
 }
 
 html,
@@ -68,9 +74,13 @@ body {
   color: var(--ink-strong);
 }
 
-/* A `.framed` input sits inside a drawn frame, so the frame shows the ring for it. */
-:focus-visible:not(.framed),
-:has(> .framed:focus-visible) {
+/*
+ * A `.framed` input sits inside a drawn frame, so the frame shows the ring for it.
+ * Headings and results that only receive focus from code take no input, so no ring.
+ */
+:focus-visible:not(.framed, [tabindex="-1"]),
+:has(> .framed:focus-visible):not(label > *),
+label:has(.framed:focus-visible) {
   outline: 2px solid var(--pen);
   outline-offset: 2px;
 }

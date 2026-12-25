@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import AnswerForm from "@/components/AnswerForm";
 import ShareButton from "@/components/ShareButton";
-import { Icon, Notice, PageHeader, Stamp, btnPrimary, btnSecondary } from "@/components/omr";
+import { Icon, PageHeader, Stamp, btnPrimary, btnSecondary } from "@/components/omr";
+import { RACE, RECORDS } from "@/lib/modes";
 import { RACE_CHALLENGES, type Challenge } from "@/lib/challenges";
 import { getDeviceId, getDisplayName } from "@/lib/device-id";
 import { matchSlotId, pickForMatch, raceRank, racersFromPresence, soloMatchId, type Racer } from "@/lib/multiplayer";
@@ -37,15 +38,16 @@ function Lobby() {
     : [
         `명령어 문제 ${RACE_CHALLENGES.length}개 중 하나가 나옵니다.`,
         "시작한 순간부터 정답을 맞힐 때까지 시간을 잽니다.",
-        "기록은 이 브라우저에 남고, 랭킹에서 최근 7일 기록을 볼 수 있습니다.",
+        "기록은 이 브라우저에 남고, ‘내 기록’에서 최근 7일 기록을 볼 수 있습니다.",
       ];
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader band={{ left: "4교시 · 경쟁", right: live ? "1분 단위 매치" : "혼자 기록 재기" }} title="레이스 모드">
-        <p className="text-[0.95rem] text-text-2">
-          상황에 맞는 Codex 명령을 얼마나 빨리 떠올리는지 시간을 잽니다.
-        </p>
-        {!live && <Notice>지금은 실시간 대결이 꺼져 있어 혼자 기록을 재는 방식으로 진행합니다.</Notice>}
+      <PageHeader
+        back={{ href: "/practice", label: "명령 연습" }}
+        band={{ left: "3교시 · 연습", right: live ? "1분 단위 매치" : "한 문제" }}
+        title={RACE.title}
+      >
+        <p className="text-[0.95rem] leading-7 text-text-2">{RACE.desc}</p>
       </PageHeader>
       <section className="border-[1.5px] border-ink">
         <h2 className="border-b-[1.5px] border-ink bg-ink-tint px-4 py-2 text-[0.85rem] font-bold text-ink-strong">
@@ -66,11 +68,11 @@ function Lobby() {
           onClick={() => router.push(matchUrl(live ? matchSlotId() : soloMatchId(RACE_CHALLENGES)))}
           className={btnPrimary}
         >
-          {live ? "지금 매치 참가" : "기록 재기 시작"}
+          {live ? "지금 매치 참가" : "시간 재기 시작"}
           <Icon name="arrow" />
         </button>
         <Link href="/leaderboard" className={btnSecondary}>
-          랭킹 보기
+          {RECORDS.title} 보기
         </Link>
       </div>
     </div>
@@ -103,7 +105,7 @@ function SoloRace({ matchId }: { matchId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: "/race", label: "레이스" }} band={{ left: "레이스 · 혼자 기록 재기" }} title={timeMs === null ? "기록 재는 중" : "기록을 남겼습니다"} />
+      <PageHeader back={{ href: "/race", label: RACE.title }} band={{ left: "3교시 · 연습", right: "한 문제" }} title={timeMs === null ? "시간 재는 중" : "기록을 남겼습니다"} />
       <RaceQuestion challenge={challenge} onSolved={finish} />
       {timeMs !== null && (
         <RaceResult timeMs={timeMs} text="기록 완료">
@@ -220,9 +222,9 @@ function RaceResult({ timeMs, text, children }: { timeMs: number; text: string; 
       <div className="flex flex-wrap gap-2">
         {children}
         <Link href="/leaderboard" className={btnSecondary}>
-          랭킹 보기
+          {RECORDS.title} 보기
         </Link>
-        <ShareButton text={`codex-tutorial 레이스에서 ${seconds}초를 기록했어요!`} />
+        <ShareButton text={`codex-tutorial에서 명령 문제를 ${seconds}초 만에 풀었어요!`} />
       </div>
     </section>
   );
