@@ -7,6 +7,7 @@ import { parseStored, useStoredRaw } from "@/lib/local-store";
 import { fitDraft, parseDrafts } from "@/lib/records";
 import { KEYS } from "@/lib/storage";
 import { useProgress } from "@/lib/useProgress";
+import ResetRecords from "@/components/ResetRecords";
 import { Icon, Oval, TimingTrack, btnPrimary } from "@/components/omr";
 
 type Props = { lessons: Lesson[] };
@@ -38,6 +39,10 @@ export default function LessonsLibrary({ lessons }: Props) {
             <Icon name="arrow" />
           </Link>
         )}
+      </div>
+
+      <div className="-mt-4 flex flex-col empty:hidden">
+        <ResetRecords />
       </div>
 
       <ol className="border-[1.5px] border-ink">

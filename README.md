@@ -1,19 +1,20 @@
 # learn-codex-kr
 
-> OpenAI Codex CLI를 설치·가입 없이 브라우저에서 한국어로 연습하는 학습 사이트. 레슨 5개, 오늘의 챌린지, 작업 지시서, 명령어 사전, 2인 코업·레이스 모드.
+> OpenAI Codex CLI를 설치·가입 없이 브라우저에서 한국어로 연습하는 학습 사이트. 레슨 5개, 명령별 연습 문제 29개, 오늘의 챌린지, 작업 지시서, 명령어 사전, 2인 코업·레이스 모드.
 
 라이브: <https://learn-codex-kr.vercel.app> (Vercel, 루트 경로) · <https://cskwork.github.io/learn-codex-kr/> (GitHub Pages, `/learn-codex-kr` 서브패스)
 
 > **현재 배포 상태 (2026-10-28 확인):** 두 라이브 빌드 모두 Supabase 환경 변수 없이 빌드되어 있어
 > 실시간 코업·레이스·동접자 표시는 꺼져 있고, 같은 문제를 혼자 푸는 오프라인 모드로 동작합니다.
+> 이때 화면 이름도 실제로 되는 일에 맞춰 ‘상황 이어 풀기’(`/coop`), ‘시간 재며 풀기’(`/race`), ‘내 기록’(`/leaderboard`)으로 바뀝니다(`src/lib/modes.ts`).
 > 실시간 기능을 켜는 절차는 [`LAUNCH.md`](LAUNCH.md) 1번 섹션에 있습니다.
 
 ## 어떤 문제를 푸나
 
 Codex CLI의 `/goal`, `/plan`, `/diff`, `/review` 같은 슬래시 명령은 영어 문서와 실제 설치 환경이 있어야 익힐 수 있습니다.
 이 사이트는 명령을 직접 입력하면 즉시 채점하고, 틀리면 무엇이 다른지(오타, 없는 명령, 다른 일을 하는 명령) 알려 주는 시뮬레이터로 그 진입 장벽을 낮춥니다.
-연습한 뒤에는 `/brief`에서 목표·참고할 내용·조건·완료 조건을 적어 Codex에 붙여 넣을 지시문을 만들고, `/commands`에서 명령을 한국어로 찾습니다.
-서버 없이 정적 파일로만 배포되고, 진행도는 기기(localStorage)에 남습니다. Supabase를 연결하면 같은 코드가
+연습한 뒤에는 `/brief`에서 목표·참고할 내용·조건·완료 조건을 적어 Codex에 붙여 넣을 지시문을 만들고, `/commands`에서 명령을 한국어로 찾아 바로 `/practice`에서 그 명령을 한 문제로 연습합니다.
+서버 없이 정적 파일로만 배포되고, 진행도는 기기(localStorage)에 남습니다. 레슨 목록과 ‘내 기록’에서 기록을 처음으로 되돌릴 수 있습니다(작업 지시서는 남음). Supabase를 연결하면 같은 코드가
 실시간 코업·레이스와 주간 리더보드로 확장됩니다.
 
 ## 아키텍처
@@ -31,7 +32,7 @@ flowchart LR
     ST["lib/storage.ts → lib/local-store.ts<br/>localStorage + best-effort 동기화"]
     SB["lib/supabase.ts<br/>env 없으면 null"]
   end
-  LS[("localStorage<br/>lck.progress · lck.streak · lck.scores · lck.daily<br/>lck.lesson-drafts · lck.brief · lck.device-id")]
+  LS[("localStorage<br/>lck.progress · lck.streak · lck.scores · lck.daily<br/>lck.lesson-drafts · lck.drills · lck.brief · lck.device-id")]
   subgraph Supabase["Supabase (선택)"]
     RT["Realtime 채널<br/>coop:ROOM · race:r-분 · lck:global<br/>presence + broadcast"]
     PG[("Postgres + RLS<br/>lesson_progress · race_scores<br/>daily_challenge_completions · weekly_leaderboard 뷰")]
@@ -75,19 +76,19 @@ pnpm build      # 정적 export → out/
 
 ## 테스트
 
-2026-12-24, `pnpm test` (Node 22.22, pnpm 10.34): **39 passed / 0 failed / 0 skipped**
+2026-12-25, `node --test src/lib/*.test.ts` (Node 22.22): **45 passed / 0 failed / 0 skipped**
 
 | 파일 | 대상 | 개수 |
 |---|---|---|
 | `src/lib/streak.test.ts` | KST 날짜, 스트릭 증가·끊김, 다음 레슨 | 6 |
 | `src/lib/multiplayer.test.ts` | 방 코드, 1분 매치 슬롯, 매치별 문제 선택, 혼자 할 때 문제 반복 방지, presence → 참가자/순위, 채팅 제한, 다른 문제의 `solved` 무시 | 10 |
-| `src/lib/content.test.ts` | 모든 문제가 자기 정답을 받아들이는지, 없는 명령을 가르치지 않는지, 공개 URL 유지, 하루 한 문제 | 5 |
-| `src/lib/grade.test.ts` | 채점, 오답 원인 설명, 정답 공개 시점, 명령 검색 | 7 |
+| `src/lib/content.test.ts` | 모든 문제가 자기 정답을 받아들이는지, 없는 명령을 가르치지 않는지, 명령마다 연습 문제가 있는지, 공개 URL 유지, 하루 한 문제 | 7 |
+| `src/lib/grade.test.ts` | 채점, 오답 원인 설명, `/`만 빠진 답, 정답 공개 시점, 비슷한 말을 이해하는 명령 검색 | 10 |
 | `src/lib/brief.test.ts` | 지시문 생성, 규칙 점검, `/goal` 4,000자 제한, 손상된 저장값 | 6 |
-| `src/lib/records.test.ts` | 이전 버전 저장값 호환, 손상된 저장값, 레슨 이어 하기, 최근 7일 기록 | 5 |
+| `src/lib/records.test.ts` | 이전 버전 저장값 호환, 손상된 저장값, 레슨 이어 하기, 최근 7일 기록, 되돌리기 전에 보여 주는 목록 | 6 |
 
-같은 날 `pnpm lint`: 0 errors, 0 warnings.
-`pnpm build`: 16개 정적 페이지 생성 성공. CI(`.github/workflows/ci.yml`)가 PR과 `main` push마다 lint·typecheck·test·build를 돌립니다.
+같은 날 `eslint`: 0 errors, 0 warnings.
+`next build`(두 배포 설정 모두): 17개 정적 페이지 생성 성공. CI(`.github/workflows/ci.yml`)가 PR과 `main` push마다 lint·typecheck·test·build를 돌립니다.
 
 실시간 채널 자체(Supabase 왕복)는 자동 테스트가 없습니다. 테스트는 채널 이벤트에 적용되는 규칙만 검증합니다.
 
@@ -110,9 +111,9 @@ pnpm build      # 정적 export → out/
 ## 디렉터리
 
 ```
-src/app/            페이지: 랜딩, lessons/[slug] (SSG), daily, coop, race, leaderboard, brief, commands
+src/app/            페이지: 랜딩, lessons/[slug] (SSG), daily, practice, coop, race, leaderboard, brief, commands
 src/components/     LessonSimulator, LessonStepView, AnswerForm(모든 주관식 문제), CopyButton, omr(공통 UI) 등
-src/lib/            규칙(순수 함수): grade, commands, brief, records, multiplayer, streak
+src/lib/            규칙(순수 함수): grade, commands, drills, brief, records, multiplayer, streak
                     내용: lessons, challenges · 입출력: local-store, storage, supabase, device-id
 supabase/migrations/0001_init.sql   테이블 3개 + weekly_leaderboard 뷰 + RLS
 .github/workflows/  ci.yml (검증), deploy.yml (GitHub Pages 배포)

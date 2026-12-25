@@ -93,7 +93,7 @@ components:
 
 **Creative North Star: "The machine-graded answer card"**
 
-Every surface is an OMR 답안지, the sheet every Korean learner has filled with a 컴퓨터용 사인펜. The product grades typed Codex commands, so the interface borrows the one artifact whose whole job is being read and graded: printed pink-red structure, black marker marks, a timing track down the edge. Lessons are 문항, modes are 교시, the leaderboard is a 성적표, and notes are 수험생 유의사항.
+Every surface is an OMR 답안지, the sheet every Korean learner has filled with a 컴퓨터용 사인펜. The product grades typed Codex commands, so the interface borrows the one artifact whose whole job is being read and graded: printed pink-red structure, black marker marks, a timing track down the edge. Lessons are 문항, the five menus are 교시, saved records are a 성적표, and notes are 수험생 유의사항.
 
 Density is exam-paper density: ruled tables, tight label bands, generous white paper around them. The page is light because the card is paper and the scene is a phone on a commute or a desk in daylight. There are no rounded cards, glows, gradients or glass; the incumbent neon-on-black terminal look was deliberately retired (2026-09 redesign).
 
@@ -139,7 +139,7 @@ Committed two-ink print on white paper, plus one ballpoint accent.
 - **Headline** (800, 1.9–2.7rem): page titles (레슨 라이브러리, 오늘의 챌린지).
 - **Title** (800, 1.3–1.7rem): question text and section heads.
 - **Body** (400, 1rem, line-height 1.9, max ~40rem): lesson narration, ledes.
-- **Label** (700, 0.72–0.8rem): band labels, column heads, step kind (주관식/객관식/보기).
+- **Label** (700, 0.85rem): band labels, column heads, step kind (주관식/객관식/보기), printed beside the step count.
 - **Code/Numerals** (Nanum Gothic Coding 400/700): commands, times (monumental 3.75–4.5rem for results), counts.
 
 ### Named Rules
@@ -147,7 +147,7 @@ Committed two-ink print on white paper, plus one ballpoint accent.
 
 ## Layout
 
-Max width 72rem (home) and 48rem (task pages), 16px/24px gutters. Home first viewport: two columns at ≥1024px (headline + actions left, the answer card right), stacked on mobile with the primary action above the fold. Tables collapse to stacked rows under 768px. Header nav becomes a full-width 7-column tab strip on mobile. Spacing snaps to an 8px module; faint grid is 32px.
+Max width 72rem (home) and 48rem (task pages), 16px/24px gutters. Home first viewport: two columns at ≥1024px (headline + actions left, the answer card right), stacked on mobile with the primary action above the fold. Tables collapse to stacked rows under 768px. Header nav becomes a full-width 6-column tab strip on mobile and scrolls away there; it sticks from 640px up. From the second step of a lesson the page header shrinks to one line so the question starts near the top. Spacing snaps to an 8px module; faint grid is 32px.
 
 ## Elevation & Depth
 
@@ -166,10 +166,10 @@ Square corners everywhere. The only curve is the answer oval (999px radius, 4:5 
 
 ### Inputs / Fields
 - **지시서 칸:** four stacked sheet bands with borderless textareas; the band's oval fills when that part passes its check.
-- **답란 (AnswerField):** 1.5px ink frame, a pink "답란" label cell, `$` prompt in ink, Nanum Gothic Coding 16px. Focus turns the frame marker black with a soft shadow; the blue focus ring is drawn around the frame, not the bare input (`.framed`). `$` marks a shell command, `>` a Codex session.
+- **답란 (AnswerField):** 1.5px ink frame, a pink "답란" label cell, `$` prompt in ink, Nanum Gothic Coding 16px. Focus turns the frame marker black with a soft shadow; the blue focus ring is drawn around the frame, not the bare input (`.framed`). Headings and results focused from code show no ring. `$` marks a shell command, `>` a Codex session.
 
 ### Navigation
-- Bordered tabs in ink-strong; the active tab is solid marker black (`aria-current="page"`). Mobile: full-width 7-column strip under the brand row.
+- Bordered tabs in ink-strong; the active tab is solid marker black (`aria-current="page"`). Mobile: full-width 6-column strip under the brand row.
 
 ### Oval (signature)
 - Hollow ink outline; filling wipes black left to right via `clip-path` (420ms, expo-out). Wrong picks get an ink slash on ink tint. Reduced motion fills instantly.
@@ -178,7 +178,7 @@ Square corners everywhere. The only curve is the answer oval (999px radius, 4:5 
 - Printed black bars; done = black, current = ink, pending = outlined. Doubles as lesson progress (`role="progressbar"`).
 
 ### Verdict (판독)
-- Correct: marker frame with a black "정답" badge. Hint/wrong: ballpoint blue frame and tint with an outlined "힌트" badge. Always `role="status"`.
+- Correct: marker frame with a black "정답" badge. Hint/wrong: ballpoint blue frame and tint with an outlined "힌트" badge. Always `role="status"`. For multiple choice the badge says "정답" or "오답" and opens directly under the picked option, together with the next button.
 
 ### Sheet band
 - Ink-tint strip with 1.5px ink rules top and bottom; left label bold, right meta in code face.

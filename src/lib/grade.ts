@@ -13,7 +13,7 @@ export type Question = {
 
 export type Grade =
   | { ok: true }
-  /** `counts` is false when the learner only pressed enter on an empty field. */
+  /** `counts` is false when the field is empty or only the leading slash is missing. */
   | { ok: false; counts: boolean; message: string };
 
 /** Misses after which the accepted answer is shown, so nobody gets stuck. */
@@ -27,7 +27,12 @@ export function normalizeAnswer(input: string): string {
 export function gradeAnswer(question: Question, input: string, misses = 0): Grade {
   const value = normalizeAnswer(input);
   if (!value) return { ok: false, counts: false, message: "먼저 답란에 명령을 입력하세요." };
-  if (question.expected.some((src) => new RegExp(src, "i").test(value))) return { ok: true };
+  const accepts = (v: string) => question.expected.some((src) => new RegExp(src, "i").test(v));
+  if (accepts(value)) return { ok: true };
+  // The learner knows the command, so say only what is missing and do not count a miss.
+  if (question.answer.startsWith("/") && accepts(`/${value}`)) {
+    return { ok: false, counts: false, message: "명령은 맞습니다. 맨 앞에 `/`만 붙여 주세요." };
+  }
 
   const parts = [diagnose(question, value), question.hint];
   if (misses + 1 >= REVEAL_AFTER) parts.push(`정답 예: \`${question.answer}\``);
@@ -46,7 +51,8 @@ function diagnose(question: Question, value: string): string {
   }
   if (!isSlashCommand(slash)) {
     const near = suggestSlashCommand(slash);
-    return near
+    // Suggest only the command this question asks for; any other one leads away from the answer.
+    return near && near === question.answer.split(/\s/)[0]
       ? `\`/${slash}\` 명령은 없습니다. \`${near}\` 명령을 입력하려고 했나요?`
       : `\`/${slash}\` 명령은 Codex CLI에 없습니다.`;
   }

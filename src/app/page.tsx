@@ -29,18 +29,11 @@ const periods = [
     cta: "오늘 문제 풀기",
   },
   {
-    href: "/coop",
-    kind: "협업",
-    title: "코업 모드",
-    desc: "기능 하나를 추가하는 상황을 규칙 만들기부터 리뷰까지 이어서 풉니다.",
-    cta: "코업 문제 보기",
-  },
-  {
-    href: "/race",
-    kind: "경쟁",
-    title: "레이스 모드",
-    desc: "상황에 맞는 명령을 얼마나 빨리 떠올리는지 시간을 잽니다.",
-    cta: "기록 재기",
+    href: "/practice",
+    kind: "연습",
+    title: "명령 연습",
+    desc: `명령 ${COMMANDS.length}개 중 하나를 골라 한 문제씩 풉니다. 이어 풀기와 시간 재기도 여기에 있습니다.`,
+    cta: "명령 골라 풀기",
   },
   {
     href: "/brief",
@@ -53,7 +46,7 @@ const periods = [
     href: "/commands",
     kind: "찾아보기",
     title: "명령어 사전",
-    desc: `자주 쓰는 명령 ${COMMANDS.length}개를 한국어로 검색하고 예시를 복사합니다.`,
+    desc: `자주 쓰는 명령 ${COMMANDS.length}개를 한국어로 검색하고, 바로 연습하거나 예시를 복사합니다.`,
     cta: "명령어 찾기",
   },
 ];
@@ -66,7 +59,7 @@ const install = [
 
 const notes = [
   "이 사이트의 터미널은 연습용입니다. 실제 Codex나 AI 모델에 연결되지 않습니다.",
-  "학습 기록과 작업 지시서는 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 함께 사라집니다.",
+  "학습 기록과 작업 지시서는 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 함께 사라지고, 기록만 지우려면 레슨 목록에서 되돌릴 수 있습니다.",
   `명령 설명은 Codex CLI ${CHECKED.version} 버전과 공식 문서를 ${CHECKED.date}에 확인해 작성했습니다.`,
   "OpenAI가 만든 공식 사이트가 아닙니다.",
 ];
@@ -77,19 +70,21 @@ export default function Home() {
   return (
     <div className="overflow-x-clip">
       {/* First viewport: exam paper header + a question the visitor can answer right away */}
-      <section className={`${WRAP} grid gap-10 pb-16 pt-8 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24`}>
-        <div className="flex flex-col gap-7">
-          <SheetBand left="Codex CLI 실전 연습 · 제1교시" right="한국어 · 회원가입 없음" />
+      <section className={`${WRAP} grid gap-10 pb-16 pt-6 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24`}>
+        <div className="flex flex-col gap-6 sm:gap-7">
+          <SheetBand left="Codex CLI 연습장" right="회원가입 없음 · 휴대폰 가능" />
 
-          <h1 className="font-serif text-[2.6rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-marker sm:text-6xl lg:text-[4.1rem]">
-            내 Mac을
+          <h1 className="font-serif text-[2.35rem] font-extrabold leading-[1.16] tracking-[-0.03em] text-marker sm:text-6xl lg:text-[3.9rem]">
+            Codex CLI 명령,
             <br />
-            AI 코딩 <span className="text-ink">작업장</span>으로.
+            직접 쳐 보며
+            <br />
+            <span className="text-ink">손에 익히세요.</span>
           </h1>
 
           <p className="max-w-[38rem] text-[1.02rem] leading-8 text-text">
-            Codex CLI를 설치하기 전에 브라우저에서 먼저 연습해 보세요. 명령을 직접 입력하면 바로 채점하고, 틀리면
-            무엇이 다른지 알려 줍니다. 연습이 끝나면 내 작업에 쓸 지시문까지 만들 수 있습니다.
+            Codex CLI는 터미널에서 쓰는 OpenAI의 AI 코딩 도구입니다. 설치하지 않아도 이 화면에서 연습할 수 있습니다.
+            명령을 입력하면 바로 채점하고, 틀리면 무엇이 다른지 알려 줍니다.
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">

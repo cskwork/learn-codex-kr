@@ -36,6 +36,20 @@ export function writeRaw(key: string, value: string): boolean {
   return saved;
 }
 
+/** Forget saved values, including any that could only be kept in memory. */
+export function removeRaw(keys: readonly string[]): void {
+  if (typeof window === "undefined") return;
+  for (const key of keys) {
+    memory.delete(key);
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Storage is blocked, so the value only ever lived in memory.
+    }
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 function parseJson(raw: string | null): unknown {
   if (raw === null) return null;
   try {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { searchCommands, suggestSlashCommand } from "./commands.ts";
+import { COMMANDS, searchCommands, suggestSlashCommand } from "./commands.ts";
 import { gradeAnswer, normalizeAnswer } from "./grade.ts";
 
 const plan = { expected: ["^/plan(\\s+.+)?$"], hint: "단서", answer: "/plan" };
@@ -29,10 +29,11 @@ test("an empty answer is refused without counting as a miss", () => {
 
 test("names the actual mistake: typo, fake command, other command, missing slash, thin argument", () => {
   assert.match(miss(plan, "/paln"), /`\/plan` 명령을 입력하려고 했나요/);
+  // Close to /init, but the question asks for something else, so /init is not suggested.
+  assert.doesNotMatch(miss(plan, "/info"), /init/);
   assert.match(miss(plan, "/verify"), /`\/verify` 명령은 Codex CLI에 없습니다/);
   assert.match(miss(plan, "/diff"), /Git diff.*다른 명령이 필요합니다/);
   assert.match(miss(plan, "/theme"), /실제로 있는 명령/);
-  assert.match(miss(plan, "plan"), /`\/`로 시작합니다/);
   assert.match(miss(planWithText, "/plan"), /명령은 맞지만/);
   assert.equal(miss(plan, "<script>alert(1)</script>"), "단서");
 });
@@ -54,10 +55,42 @@ test("suggestions need a near match", () => {
   assert.equal(suggestSlashCommand("x"), null);
 });
 
+test("the right command without its slash gets one precise sentence and is not a miss", () => {
+  assert.deepEqual(gradeAnswer(plan, "plan"), {
+    ok: false,
+    counts: false,
+    message: "명령은 맞습니다. 맨 앞에 `/`만 붙여 주세요.",
+  });
+  // Another command without its slash is still a miss.
+  assert.match(miss(plan, "diff"), /`\/`로 시작합니다/);
+});
+
+const names = (q: string) => searchCommands(q).found.map((c) => c.name);
+
 test("command search matches Korean and English, all words, in any order", () => {
-  assert.deepEqual(searchCommands("계획 플랜").map((c) => c.name), ["/plan"]);
-  assert.ok(searchCommands("DIFF").some((c) => c.name === "/diff"));
-  assert.equal(searchCommands("없는말없는말").length, 0);
-  assert.ok(searchCommands("  ").length > 20);
-  assert.ok(searchCommands("계획".normalize("NFD")).length > 0);
+  assert.deepEqual(names("계획 플랜"), ["/plan"]);
+  assert.ok(names("DIFF").includes("/diff"));
+  assert.deepEqual(searchCommands("없는말없는말"), { exact: true, found: [] });
+  assert.equal(names("  ").length, COMMANDS.length);
+  assert.ok(names("계획".normalize("NFD")).length > 0);
+});
+
+test("command search understands everyday words for a job", () => {
+  for (const q of ["모델 변경", "모델 바꾸기", "모델을 바꾸는 법", "모델변경", "모델 교체하기"]) {
+    assert.deepEqual(names(q), ["/model"], q);
+    assert.equal(searchCommands(q).exact, true, q);
+  }
+  assert.deepEqual(names("컨텍스트 비우기"), ["/new", "/clear"]);
+  for (const [q, name] of [
+    ["새 대화 시작", "/new"], ["대화 요약", "/compact"], ["코드 리뷰", "/review"], ["대화 지우기", "/clear"],
+    ["종료", "/exit"], ["권한 변경", "/permissions"], ["이전 대화 이어서", "/resume"], ["목표 지우기", "/goal"],
+    ["파일 첨부", "/mention"], ["토큰 사용량 확인", "/status"], ["업데이트", "codex update"],
+  ])
+    assert.ok(names(q).includes(name), `${q} → ${names(q)}`);
+});
+
+test("when no command matches every word, the nearest ones are offered and marked as not exact", () => {
+  const near = searchCommands("모델 요금표");
+  assert.equal(near.exact, false);
+  assert.ok(near.found.some((c) => c.name === "/model"));
 });

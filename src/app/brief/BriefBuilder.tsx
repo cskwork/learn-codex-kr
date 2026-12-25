@@ -107,7 +107,7 @@ export default function BriefBuilder() {
                 rows={f.rows}
                 spellCheck={false}
                 placeholder={f.placeholder}
-                className="framed block w-full resize-y bg-transparent px-4 pb-4 pt-1 leading-7 text-marker [field-sizing:content] max-h-80 focus:bg-paper-2 focus:outline-none"
+                className="framed block w-full resize-y bg-transparent px-4 pb-4 pt-1 leading-7 text-marker [field-sizing:content] max-h-80 min-h-24 sm:min-h-0 focus:bg-paper-2 focus:outline-none"
               />
             </div>
           ))}

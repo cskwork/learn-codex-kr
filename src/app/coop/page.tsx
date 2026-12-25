@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import { COOP } from "@/lib/modes";
 import CoopRoom from "./CoopRoom";
 
 export const metadata = {
-  title: "코업 모드",
-  description: "기능 하나를 추가하는 상황을 규칙 만들기부터 리뷰까지 단계별로 풉니다.",
+  title: COOP.title,
+  description: COOP.desc,
 };
 
 export default function CoopPage() {

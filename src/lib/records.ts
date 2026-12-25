@@ -64,6 +64,11 @@ export function parseDrafts(value: unknown): LessonDrafts {
   return drafts;
 }
 
+/** Commands answered correctly in /practice, by drill slug. */
+export function parseDrills(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((slug) => typeof slug === "string"))] : [];
+}
+
 /** A saved draft fitted to a lesson that may have fewer steps than when it was saved. */
 export function fitDraft(draft: LessonDraft | undefined, totalSteps: number): LessonDraft {
   if (!draft) return { step: 0, reached: 0, elapsedSec: 0 };
@@ -81,4 +86,24 @@ export function weeklyScores(scores: readonly RaceScore[], nowMs: number): RaceS
       return at <= nowMs && nowMs - at < WEEK_MS;
     })
     .toSorted((a, b) => a.timeMs - b.timeMs);
+}
+
+/** What a reset would remove, in the learner's words. Empty when nothing is saved. */
+export function describeRecords(saved: {
+  progress: readonly LessonProgress[];
+  drafts: LessonDrafts;
+  streak: StreakState;
+  daily: DailyRecord | null;
+  scores: readonly RaceScore[];
+  drills: readonly string[];
+}): string[] {
+  const drafts = Object.keys(saved.drafts).length;
+  return [
+    saved.progress.length > 0 && `완료한 레슨 ${saved.progress.length}개`,
+    drafts > 0 && `도중에 멈춘 레슨 ${drafts}개`,
+    saved.drills.length > 0 && `연습에서 맞힌 명령 ${saved.drills.length}개`,
+    saved.streak.best > 0 && `연속 학습일 (최고 ${saved.streak.best}일)`,
+    saved.daily !== null && "오늘의 챌린지 결과",
+    saved.scores.length > 0 && `시간 기록 ${saved.scores.length}개`,
+  ].filter((line) => line !== false);
 }
